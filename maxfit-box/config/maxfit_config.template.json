@@ -1,0 +1,70 @@
+{
+  "_comment": "Скопируй как maxfit_config.json и заполни. Ничего кроме этого файла менять не нужно: ни один персональный идентификатор не должен попадать в другие файлы коробки.",
+  "owner": {
+    "name": "____________",
+    "timezone": "Europe/Moscow",
+    "sex": "m",
+    "age_years": null,
+    "height_cm": null,
+    "weight_kg_start": null
+  },
+  "telegram": {
+    "bot_id": "__FILL_ME__",
+    "chat_id": "__FILL_ME__",
+    "note": "bot_id = часть токена до двоеточия; chat_id = твой id из getUpdates"
+  },
+  "spreadsheet": {
+    "id": "__FILL_ME__",
+    "title": "Фитнес-дневник",
+    "service_account_key_path": "config/maxfit_sa_key.json",
+    "note": "ключ сервис-аккаунта кладёшь рядом сам; в коробке его НЕТ"
+  },
+  "schedule": {
+    "evening_cycle": "22:00",
+    "weekly_cycle": "SUN 19:00",
+    "workout_push_time": "09:00",
+    "daily_report_time": "22:30",
+    "weekly_report_time": "SUN 21:00",
+    "training_days": ["Mon", "Tue", "Wed", "Thu", "Fri"]
+  },
+  "goals": {
+    "priority": ["fat_loss_percent", "weight_target_kg", "health"],
+    "fat_loss_target_percent": null,
+    "weight_target_kg": null,
+    "target_date": null,
+    "tdee_override_kcal": null,
+    "protein_g_per_kg": [1.6, 2.2],
+    "deficit_kcal": [300, 500],
+    "note": "tdee_override_kcal: null = агент посчитает по Миффлину — Сан-Жеору, когда появятся возраст/рост/вес в owner"
+  },
+  "gyms": {
+    "rotation": ["gym_a", "home"],
+    "inventories": {
+      "gym_a": ["штанга+стойка", "гантели до 40 кг", "скамья", "турник", "блоки", "резинки"],
+      "home": ["список_инвентаря_дом"]
+    }
+  },
+  "exercises": {
+    "banned": [
+      {"name": "____________", "reason": "____________", "review_when": "____________"}
+    ],
+    "substitute": [
+      {"name": "____________", "instead_of": "____________", "reason": "дискомфорт в суставе"}
+    ],
+    "note": "rejections-принцип (Hoole EV-3): каждый бан хранится с причиной и условием пересмотра"
+  },
+  "features": {
+    "food_tracking": true,
+    "photo_recognition": true,
+    "photo_share": true,
+    "daily_report": true,
+    "weekly_report": true,
+    "deload_every_n_weeks": 12,
+    "progression": {"upper_kg": 2.5, "lower_kg": 5, "sessions_before_add": 2},
+    "note": "progression: +2,5 кг верхние компаунды / +5 кг нижние после 2 сессий на верху диапазона (доказательный стандарт); photo_share=false — фото сохраняются, но VLM их не качает"
+  },
+  "integration": {
+    "grillme": true,
+    "note": "true = агент задаёт вопросы в дневных отчётах (онбординг целей + re-prescribe при плато); false = вопросов нет, агент работает только с тем, что вы пишете сами"
+  }
+}
