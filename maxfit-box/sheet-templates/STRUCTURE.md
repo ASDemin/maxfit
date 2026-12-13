@@ -1,0 +1,50 @@
+# Структура Google-книги MaxFit Box
+
+Создай новую Google-книгу с листами и заголовками ниже (строка 1 каждого
+листа = заголовки). Порядок листов не важен. Примеры заполнения — в
+квадратных скобках; копировать примеры не обязательно.
+
+## Оперативные листы
+
+- **state** (A:key, B:value): current_gym_week [gym_a], next_week_gym [home],
+  current_weight_kg, weight_as_of, last_workout_date, adherence_4w_avg,
+  active_pains, goals_snapshot_date, week_rotation_index [1], deload_week [none]
+- **цели** (A:приоритет, B:цель, C:значение, D:дедлайн, E:статус, F:note,
+  G:updated): [1, %жира, −5 пп, 2027-06-01, active, , 2026-12-11]
+- **goal_history** (A:date, B:goal, C:old_value, D:new_value, E:reason, F:who)
+- **current_plan** (A:week_start, B:day_date, C:weekday, D:planned_group,
+  E:status, F:note): статусы planned|done|partial|skipped|no_data|rest|moved
+- **exercise_index** (A:name, B:aliases, C:uses, D:last_weight_kg, E:last_date,
+  F:gym_a, G:home, H:banned, I:review): banned = причина или пусто; review =
+  условие пересмотра
+- **weekly_summary** (A:week_start, B:planned, C:done, D:adherence,
+  E:top_progress, F:top_issue, G:carryover)
+- **food_log** (A:date, B:meal_time, C:update_id, D:dish, E:portion_g,
+  F:kcal_est, G:kcal_range, H:protein_g, I:fat_g, J:carb_g, K:confidence,
+  L:photo_sha, M:note): создаётся движком автоматически
+
+## История
+
+- **workouts** (A:date, B:gym, C:muscle_group, D:exercise, E:sets, F:reps,
+  G:weight_kg, H:superset, I:note): ТОЛЬКО факты, планы не писать
+- **week_plan** (A:week_start, B:day_date, C:weekday, D:planned_group,
+  E:status, F:note): архив недельных планов
+- **weekly_stats** (A:week_start, B:workouts, C:avg_sleep, D:avg_wellbeing,
+  E:weight_avg, F:adherence, G:kcal_avg)
+- **daily_log** (A:date, B:location, C:sleep_h, D:sleep_score, E:wellbeing,
+  F:pain_notes, G:workout_planned, H:workout_done, I:workout_type,
+  J:feedback, K:notes)
+- **body_weight** (A:date, B:weight_kg, C:waist_cm)
+
+## Машина Apps Script (создают установщики, руками не трогать)
+
+- **msg_log** (A:datetime_msk, B:update_id, C:text, D:reply_to, E:processed_by,
+  F:note, G:photo_url) — создаёт installMaxFitCollector
+- **telegram_outbox** (A:job_key, B:kind, C:scheduled_at_msk, D:workout_date,
+  E:text, F:status, G:telegram_message_id, H:sent_at_utc, I:error_code,
+  J:attempt_id, K:sending_started_at_utc, L:actual_bot_id) — создаёт
+  installMaxFitOutbox
+- **credits_log** (A:timestamp_msk, B:event, C:est_credits) — журнал запусков
+- **_maxfit_status**, **_maxfit_outbox_status** (A:key, B:value) — статус
+  машин
+- **README_архитектура** (A:section, B:text) — заметки о книге
