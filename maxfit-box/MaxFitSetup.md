@@ -140,30 +140,25 @@
 отчёт дня (в день без тренировки — короткий отчёт с корректировкой плана);
 воскресенье 21:00 — итоги недели и новая программа.
 
-### Шаг 6 (опционально). Telegram Mini App v3 — «Сегодня» и Питание в кармане
+### Шаг 6 (опционально). Telegram Mini App v3.1 — «Сегодня» и Питание в кармане
 
-Предложите после первой недели. Дизайн — Telegram UI (тема подстраивается под
-клиента), 6 экранов: Сегодня (тренировка с отметками), Неделя, Питание (таргеты
-дня, история, фото блюда), Прогресс (календарь активности), Цели, Ещё.
-Установка ~7 минут, шаги — по одному за сообщение:
+Дизайн — Telegram UI (тема подстраивается автоматически), 6 экранов: Сегодня,
+Неделя, Питание (таргеты дня, история, фото блюда), Прогресс, Цели, Ещё.
+Установка — 3 шага (GitHub Pages для фронта создаст агент скилла MaxFit,
+например репо maxfit-app; владелец не трогает GitHub руками):
 
-1. «В проекте Apps Script обнови MaxFitMiniApp.gs ← код из коробки и HTML-файл
-   MaxFitMiniAppIndex ← maxfit-miniapp.html».
-2. «Запусти installMaxFitMiniApp — код первого входа придёт сообщением от бота
-   (в Telegram, скопируй его)».
-3. «Deploy → New deployment → Web app: Execute as Me; Anyone with the link.
-   Пришли мне URL (…/exec)».
-4. Создай для владельца личный публичный репозиторий (например, maxfit-app):
-   index.html ← maxfit-miniapp.html, config.json:
-   {"api": "<URL>/exec"}, Settings → Pages → Deploy from branch: main /(root).
-5. «BotFather → /mybots → бот → Bot Settings → Menu Button → Web App ←
-   https://<user>.github.io/maxfit-app/».
-6. «Открой Mini App: введи код из Telegram и сразу придумай свой PIN (4 цифры)».
-7. Диагностика: «Сегодня» показывает тренировку; отметь упражнение, отправь
-   отчёт; во «Питание» добавь приём — агент увидит вечером и уточнит ккал.
+1. «В проекте Apps Script замени ЦЕЛИКОМ MaxFitMiniApp.gs ← новый код из
+   коробки и HTML-файл MaxFitMiniAppIndex ← maxfit-miniapp.html (сохрани)».
+2. «Запусти installMaxFitMiniApp — сообщение с кодом первого входа придёт
+   ботом сразу (прямая отправка). Пришли URL деплоя — я впишу его в config».
+3. «Deploy → New deployment → Web app: Execute as: Me; Who has access:
+   Anyone with the link. URL (…/exec) пришли агенту».
+   Агент: config.json на Pages ← {"api": "<URL>/exec"} + state.miniapp_api_url.
+   BotFather → Menu Button ← https://<user>.github.io/maxfit-app/.
+4. Открыть Mini App: код из Telegram → свой PIN (4 цифры) → автологин.
 
-Про плашку Google: с /exec она не убирается — поэтому фронт на GitHub Pages,
-а Apps Script остаётся API (PIN обязателен, ссылку деплоя не публиковать).
+Про плашку Google: с /exec она не убирается — потому фронт на GitHub Pages,
+Apps Script остаётся API (PIN обязателен, ссылку деплоя не публиковать).
 
 ### Что нельзя (всегда)### Что нельзя (всегда)### Что нельзя (всегда)
 
