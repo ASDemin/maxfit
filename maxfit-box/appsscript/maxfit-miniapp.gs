@@ -1,43 +1,48 @@
 /**
- * MaxFitMiniApp.gs v2 — сервер Telegram Mini App (коробка v3.4).
+ * MaxFitMiniApp.gs v3 — сервер Telegram Mini App (коробка v3.5).
  *
- * ЧТО НОВОГО В v2 (против v1):
- * - spreadsheetId автоматически подхватывается из конфига коллектора
- *   MAXFIT_CONFIG (тот же проект Apps Script) — __FILL_ME__ заполнять не нужно.
- * - Все ответы API — только строки/числа (даты листа конвертируются в
- *   'yyyy-MM-dd'), поэтому google.script.run не падает на сериализации.
- * - Один вход maxfitMiniAppApi(json): read | write; работает и через
- *   google.script.run (страница на /exec), и через fetch с любого хостинга.
- * - PIN-защита: любые read/write требуют PIN (Script Properties,
- *   MAXFIT_MINIAPP_PIN). См. installMaxFitMiniApp / maxfitMiniAppSetPin.
- * - Листы: gym_inventory (фото оснащения) и venues (площадки: дом/офис/…).
- * - Отчёт о тренировке из Mini App пишется в msg_log как обычное сообщение
- *   (processed_by пустой) — вечерний цикл агента коммитит его как
- *   workout_feedback. Mini App не обходит протокол, а кормит агента.
+ * ЧТО НОВОГО В v3 (против v2):
+ * - First-run PIN: installMaxFitMiniApp генерирует стартовый PIN (4 цифры) и
+ *   кладёт сообщение с ним в telegram_outbox — бот пришлёт его в Telegram;
+ *   владелец копирует и при первом запуске мини-аппа меняет на свой PIN
+ *   (4 цифры). PIN больше нигде показывать не нужно.
+ * - Вход через привязку: fn='auth' со стартовым PIN; если PIN ещё стартовый
+ *   (state miniapp_pin_stage = initial), API требует смену — возвращает
+ *   MUST_CHANGE_PIN; set-pin сохраняет новый PIN в Script Properties и
+ *   переводит stage в custom. Анализатор запускается один раз — после смены.
+ * - API питания: fn=read возвращает food_log (история питания, kcal/белок),
+ *   таргеты дня (kcal/белок) из state, fn=write kind=meal добавляет запись
+ *   (агент вечером распознаёт фото и уточнит оценки — Mini App не считает
+ *   ккал сам и не выдумывает).
+ * - state.miniapp_api_url: адрес деплоя /exec — чтобы клиент с GitHub Pages
+ *   нашёл API без правки кода (fn='cfg' по GET, без PIN).
  *
- * УСТАНОВКА (5 минут, всё в одном деплое):
- * 1. В проекте Apps Script (где стоит коллектор) файл MaxFitMiniApp.gs ← этот
- *    код; HTML-файл «MaxFitMiniAppIndex» ← maxfit-miniapp.html из коробки.
- * 2. Запусти installMaxFitMiniApp: создаст листы venues/gym_inventory,
- *    сгенерирует PIN и покажет его в результате выполнения (и в логах).
- * 3. Deploy → New deployment → Web app: Execute as: Me;
- *    Who has access: Anyone with the link. Скопируй URL (…/exec).
- * 4. Вариант А (быстрый): BotFather → /mybots → бот → Bot Settings →
- *    Menu Button → Web App ← URL. Сверху будет серая плашка Google
- *    «Приложение создано…» — её НЕЛЬЗЯ убрать с /exec на бесплатном
- *    аккаунте (только верификация GCP/Workspace).
- *    Вариант Б (без плашки): выложи maxfit-miniapp.html как GitHub Pages
- *    (публичный репозиторий, например maxfit-app) и в шапке файла укажи
- *    var CFG = { api: '<URL>/exec' }; Menu Button ← адрес GitHub Pages.
- *    PIN защищает API: без него /exec отвечает BAD_PIN.
- *    PIN знаешь только ты — ссылку деплоя не публикуй.
- * 5. Открой Mini App из меню бота, введи PIN один раз (запомнится).
+ * УСТАНОВКА (вариант Б, без Google-плашки, ~7 минут):
+ * 1. Apps Script: MaxFitMiniApp.gs ← этот код; HTML-файл
+ *    «MaxFitMiniAppIndex» ← maxfit-miniapp.html из коробки.
+ * 2. Запусти installMaxFitMiniApp: создаст листы (venues/gym_inventory
+ *    уже есть — проверит), сгенерирует стартовый PIN и положит сообщение
+ *    «Mini App: код первого входа NNNN» в outbox (бот пришлёт в 09:00 или
+ *    сразу, если отправитель уже в окне).
+ * 3. Deploy → New deployment → Web app: Execute as: Me; Who has access:
+ *    Anyone with the link. URL (…/exec) выполни в setMiniappApiUrl('…/exec')
+ *    (ниже в этом файле) — клиент с GitHub Pages найдёт API автоматически.
+ * 4. GitHub: персональный публичный репозиторий (например, maxfit-app):
+ *    положи index.html (это maxfit-miniapp.html), config.json
+ *    {"api": "…/exec"} и settings.yml с веткой main; включи Pages
+ *    (Settings → Pages → Deploy from branch: main, /(root)).
+ *    Ссылка вида https://<user>.github.io/maxfit-app/ — её и вписать
+ *    в BotFather → /mybots → Bot Settings → Menu Button → Web App.
+ * 5. Открой Mini App из меню бота → первый запуск: «Код из Telegram»
+ *    (стартовый PIN из сообщения) → «Придумай свой PIN» (4 цифры).
+ *    Дальше вход по своему PINу, автологин — PIN хранится в localStorage.
  */
 
 var MAXFIT_MINIAPP = {
   spreadsheetId: '',          // пусто = взять из MAXFIT_CONFIG коллектора
   photoFolderName: 'MaxFitPhotos',
-  tz: 'Europe/Moscow'
+  tz: 'Europe/Moscow',
+  pinLength: 4
 };
 
 /** ID книги: свой конфиг → конфиг коллектора (тот же проект) → ошибка. */
@@ -59,7 +64,7 @@ function doGet() {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-/** POST-вход для варианта Б (клиент на GitHub Pages ходит fetch'ем на /exec). */
+/** POST-вход для клиента на GitHub Pages (fetch на /exec). */
 function doPost(e) {
   var raw = '';
   if (e && e.parameter && e.parameter.req) raw = e.parameter.req;
@@ -71,7 +76,7 @@ function doPost(e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Установщик: листы venues + gym_inventory, PIN, статус. Повторный запуск безопасен. */
+/** Установщик: листы, стартовый PIN 4 цифры + сообщение в outbox, статус. */
 function installMaxFitMiniApp() {
   var ss = SpreadsheetApp.openById(maxfitSid_());
   var created = [];
@@ -91,45 +96,70 @@ function installMaxFitMiniApp() {
   var props = PropertiesService.getScriptProperties();
   var pin = props.getProperty('MAXFIT_MINIAPP_PIN');
   if (!pin) {
-    pin = String(Math.floor(100000 + Math.random() * 900000));
+    pin = String(Math.floor(1000 + Math.random() * 9000)); // 4 цифры
     props.setProperty('MAXFIT_MINIAPP_PIN', pin);
+    props.setProperty('MAXFIT_MINIAPP_PIN_STAGE', 'initial');
   }
-  upsertStatus_(ss, 'miniapp_version', 'box-v3.4');
-  upsertStatus_(ss, 'miniapp_installed_at', Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd HH:mm'));
-  // стартовые площадки из ротации недели, если venues пуст
-  var vsh = ss.getSheetByName('venues');
-  if (vsh.getLastRow() < 2) {
-    var state = sheetRows_(ss, 'state', 2);
-    var cur = '', next = '';
-    for (var i = 0; i < state.length; i++) {
-      if (state[i][0] === 'current_gym_week') cur = String(state[i][1]);
-      if (state[i][0] === 'next_week_gym') next = String(state[i][1]);
-    }
-    var seed = [];
-    if (cur) seed.push([cur, cur.indexOf('дом') === 0 ? 'дом' : 'офис', '', '', '']);
-    if (next && next !== cur) seed.push([next, next.indexOf('дом') === 0 ? 'дом' : 'офис', '', '', '']);
-    if (seed.length) vsh.getRange(2, 1, seed.length, 5).setValues(seed);
-  }
-  Logger.log('MaxFit Mini App PIN: ' + pin);
-  return {ok: true, created: created, pin: pin, note: 'PIN показан в логах; сменить: maxfitMiniAppSetPin'};
+  // сообщение боту: код первого входа (отправитель возьмёт из outbox)
+  queuePinMessage_(ss, pin, props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial');
+  upsertStatus_(ss, 'miniapp_version', 'box-v3.5');
+  upsertStatus_(ss, 'miniapp_installed_at',
+    Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd HH:mm'));
+  Logger.log('installMaxFitMiniApp: PIN отправлен сообщением бота (telegram_outbox).');
+  return {ok: true, created: created,
+    note: 'Стартовый PIN придёт сообщением бота; при первом запуске App попросит сменить его на твой.'};
 }
 
-/** Смена PIN из редактора Apps Script: maxfitMiniAppSetPin('123456'). */
-function maxfitMiniAppSetPin(newPin) {
-  var pin = String(newPin || '').replace(/\D/g, '');
-  if (pin.length < 4) return {ok: false, reason: 'PIN: 4+ цифры'};
-  PropertiesService.getScriptProperties().setProperty('MAXFIT_MINIAPP_PIN', pin);
-  return {ok: true, pin: pin};
+/** Сообщение с кодом первого входа в outbox (kind=miniapp_pin). */
+function queuePinMessage_(ss, pin, stage) {
+  var sh = ss.getSheetByName('telegram_outbox');
+  if (!sh) throw new Error('нет листа telegram_outbox — сначала поставь коллектор');
+  // одноразовость: не класть второй код, пока не сменил PIN
+  var data = sh.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][1] === 'miniapp_pin' && data[i][5] !== 'sent') return; // уже ждёт
+  }
+  if (stage === 'custom') return; // PIN уже сменён — код не нужен
+  var now = new Date();
+  var text = 'MaxFit\n🔐 Mini App: код первого входа ' + pin +
+    '\nСкопируй его и открой Mini App (меню бота) — приложение попросит сменить код на твой собственный. Код одноразовый: после смены это сообщение можно удалить.';
+  sh.appendRow(['miniapp_pin:' + now.getTime(), 'miniapp_pin',
+    Utilities.formatDate(now, MAXFIT_MINIAPP.tz, "yyyy-MM-dd'T'HH:mm:ss+03:00"),
+    '', text, 'pending']);
 }
 
-/* ---------------- единый API-вход (работает и run, и fetch) ---------------- */
+/** Выполни один раз после деплоя: адрес /exec для клиента с GitHub Pages. */
+function setMiniappApiUrl(url) {
+  var ss = SpreadsheetApp.openById(maxfitSid_());
+  upsertState_(ss, 'miniapp_api_url', String(url || ''));
+  return {ok: true, miniapp_api_url: url};
+}
+
+/* ---------------- единый API-вход ---------------- */
 
 function maxfitMiniAppApi(reqJson) {
   try {
     var req = JSON.parse(reqJson || '{}');
     var props = PropertiesService.getScriptProperties();
     var pin = String(props.getProperty('MAXFIT_MINIAPP_PIN') || '');
+    var stage = String(props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial');
     if (!pin) return JSON.stringify({ok: false, reason: 'PIN_NOT_INSTALLED: запусти installMaxFitMiniApp'});
+    if (req.fn === 'auth') {
+      if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
+      if (stage === 'initial') return JSON.stringify({ok: false, reason: 'MUST_CHANGE_PIN', change: true});
+      return JSON.stringify({ok: true});
+    }
+    if (req.fn === 'set-pin') {
+      if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
+      var np = String(req.newPin || '').replace(/\D/g, '');
+      if (np.length !== MAXFIT_MINIAPP.pinLength) {
+        return JSON.stringify({ok: false, reason: 'PIN_MUST_BE_4_DIGITS'});
+      }
+      if (np === pin) return JSON.stringify({ok: false, reason: 'Новый PIN совпадает со стартовым'});
+      props.setProperty('MAXFIT_MINIAPP_PIN', np);
+      props.setProperty('MAXFIT_MINIAPP_PIN_STAGE', 'custom');
+      return JSON.stringify({ok: true});
+    }
     if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
     var ss = SpreadsheetApp.openById(maxfitSid_());
     if (req.fn === 'read') return JSON.stringify({ok: true, data: readAll_(ss)});
@@ -142,7 +172,7 @@ function maxfitMiniAppApi(reqJson) {
 
 /* ---------------- чтение ---------------- */
 
-function cell_(v) { // даты листа -> 'yyyy-MM-dd', остальное -> строка
+function cell_(v) {
   if (v instanceof Date) return Utilities.formatDate(v, MAXFIT_MINIAPP.tz, 'yyyy-MM-dd');
   return v === null || v === undefined ? '' : v;
 }
@@ -161,7 +191,6 @@ function readAll_(ss) {
   var today = Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd');
   var state = {};
   sheetRows_(ss, 'state', 2).forEach(function (r) { state[r[0]] = r[1]; });
-  // тексты тренировок: сегодня (или ближайший будущий), завтра
   var outbox = sheetRows_(ss, 'telegram_outbox', 5);
   var todayText = '', tomorrowText = '';
   for (var i = outbox.length - 1; i >= 0; i--) {
@@ -169,19 +198,21 @@ function readAll_(ss) {
     if (!todayText && d >= today && outbox[i][1] === 'workout') todayText = outbox[i][4];
     if (!tomorrowText && d > today && outbox[i][1] === 'workout') tomorrowText = outbox[i][4];
   }
-  var workouts = sheetRows_(ss, 'workouts', 3); // date, gym, group
+  var workouts = sheetRows_(ss, 'workouts', 3);
   return {
     today: today,
     state: state,
     goals: sheetRows_(ss, 'цели', 7).filter(function (r) { return /^\d+$/.test(String(r[0])); }),
-    goalHistory: sheetRows_(ss, 'goal_history', 6).slice(-10),
     plan: sheetRows_(ss, 'current_plan', 6).slice(-14),
     weekly: sheetRows_(ss, 'weekly_summary', 6).slice(-8),
     weight: sheetRows_(ss, 'body_weight', 3).slice(-20),
-    workoutDays: workouts.map(function (r) { return r[0]; }).filter(function (d, idx, a) { return a.indexOf(d) === idx; }).slice(-60),
-    exercises: sheetRows_(ss, 'exercise_index', 9).filter(function (r) { return r[0] && r[0] !== '3.0'; }),
+    workoutDays: workouts.map(function (r) { return r[0]; })
+      .filter(function (d, idx, a) { return a.indexOf(d) === idx; }).slice(-60),
+    exercises: sheetRows_(ss, 'exercise_index', 9)
+      .filter(function (r) { return r[0] && r[0] !== '3.0'; }),
     venues: sheetRows_(ss, 'venues', 5),
     gym: sheetRows_(ss, 'gym_inventory', 6).slice(-10),
+    food: sheetRows_(ss, 'food_log', 10).slice(-40),
     todayText: todayText,
     tomorrowText: tomorrowText
   };
@@ -197,7 +228,52 @@ function write_(ss, p) {
   if (p.kind === 'venue_save') return writeVenue_(ss, p);
   if (p.kind === 'venue_delete') return deleteVenue_(ss, p.name || '');
   if (p.kind === 'rotation') return writeRotation_(ss, p);
+  if (p.kind === 'meal') return writeMeal_(ss, p);
+  if (p.kind === 'meal_delete') return deleteMeal_(ss, p.id || '');
   return {ok: false, reason: 'UNKNOWN_KIND: ' + p.kind};
+}
+
+/** Запись о приёме пищи: агрессивных оценок не делаем — агент вечером
+ *  распознает фото (если есть) и уточнит kcal/белок в food_log. */
+function writeMeal_(ss, p) {
+  var sh = ss.getSheetByName('food_log');
+  if (!sh) return {ok: false, reason: 'нет листа food_log'};
+  var url = '';
+  if (p.data) { // фото блюда: в Drive, как gym_photo
+    try {
+      var blob = Utilities.newBlob(Utilities.base64Decode(p.data), p.mime || 'image/jpeg',
+        'food_' + Date.now() + '.jpg');
+      var folders = DriveApp.getFoldersByName(MAXFIT_MINIAPP.photoFolderName);
+      var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(MAXFIT_MINIAPP.photoFolderName);
+      var file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      url = file.getDownloadUrl();
+    } catch (err) {
+      return {ok: false, reason: 'фото не сохранилось: ' + err};
+    }
+  }
+  var now = Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'HH:mm');
+  var row = [Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd'),
+    now, 'miniapp-' + Date.now(), String(p.dish || '').trim(), p.portion_g || '',
+    p.kcal || '', p.kcal_range || '', p.protein_g || '', p.fat_g || '', p.carb_g || ''];
+  sh.appendRow(row);
+  if (url) { // фото — в msg_log на распознавание агентом (как сообщения пользователя)
+    var ml = ss.getSheetByName('msg_log');
+    if (ml) ml.appendRow([Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd HH:mm'),
+      'miniapp-' + Date.now(), 'Фото еды: ' + (p.dish || 'блюдо') + ' (оценки в food_log уточни)',
+      '', '', 'из Mini App', url]);
+  }
+  return {ok: true};
+}
+
+function deleteMeal_(ss, id) {
+  var sh = ss.getSheetByName('food_log');
+  if (!sh) return {ok: false, reason: 'нет листа food_log'};
+  var data = sh.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][2]) === String(id)) { sh.deleteRow(i + 1); return {ok: true}; }
+  }
+  return {ok: false, reason: 'запись не найдена'};
 }
 
 function writeGoals_(ss, goals) {
@@ -283,15 +359,11 @@ function deleteVenue_(ss, name) {
   if (!sh) return {ok: false, reason: 'нет листа venues'};
   var data = sh.getDataRange().getValues();
   for (var i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === name) {
-      sh.deleteRow(i + 1);
-      return {ok: true};
-    }
+    if (String(data[i][0]) === name) { sh.deleteRow(i + 1); return {ok: true}; }
   }
   return {ok: false, reason: 'площадка не найдена'};
 }
 
-/** Смена залов недели из Mini App: state.current_gym_week / next_week_gym. */
 function writeRotation_(ss, p) {
   if (p.current) upsertState_(ss, 'current_gym_week', String(p.current));
   if (p.next) upsertState_(ss, 'next_week_gym', String(p.next));
@@ -319,7 +391,7 @@ function upsertStatus_(ss, key, value) {
 
 /** Диагностика из редактора: Run → смотреть лог. */
 function maxfitMiniAppSelfTest() {
-  var r = JSON.parse(maxfitMiniAppApi(JSON.stringify({fn: 'read', pin: 'wrong'})));
+  var r = JSON.parse(maxfitMiniAppApi(JSON.stringify({fn: 'auth', pin: 'wrong'})));
   Logger.log('PIN-защита: ' + (r.reason === 'BAD_PIN' ? 'OK' : 'FAIL ' + r.reason));
-  Logger.log('Настоящий PIN — в результате installMaxFitMiniApp / логах запуска.');
+  Logger.log('Стартовый PIN придёт сообщением бота (outbox kind=miniapp_pin).');
 }
