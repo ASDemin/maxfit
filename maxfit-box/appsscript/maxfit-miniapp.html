@@ -2,366 +2,617 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MaxFit Mini App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>MaxFit</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  /* ================= Telegram UI (iOS) — тёмная тема по умолчанию, светлая по системной =================
+     Токены близки к @telegram-apps/telegram-ui: фон secondary-bg, карточки bg, разделители
+     secondary, акцент link-blue 3390ec / iOS синий, радиусы 10–12, системный шрифт, 44px тапы. */
   :root {
-    --bg: #0f1420; --card: #1a2130; --card2: #232c3f; --line: #2c3648;
-    --text: #e8edf4; --muted: #93a1b5; --accent: #4da3ff; --ok: #37c871;
-    --warn: #ffb84d; --bad: #ff5d5d; --radius: 14px;
+    --bg: #17212b;            /* secondary-bg */
+    --card: #232e36;          /* bg */
+    --line: #101921;          /* separator (светлее фона на 1px) */
+    --text: #ffffff;
+    --muted: #8b9aa6;         /* hint */
+    --accent: #3390ec;        /* link */
+    --accent-2: #e0f0ff;
+    --ok: #4dcd5e;
+    --warn: #f5b544;
+    --bad: #e85241;
+    --idle: #616a72;          /* «не выполнено», серый чип */
+    --blue: #3390ec;          /* «сейчас выполняется» */
+    --radius: 12px;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f2f2f7; --card: #ffffff; --line: #e4e7ea; --text: #101820;
+      --muted: #8a949e; --accent: #2481cc; --accent-2: #2481cc; --idle: #b9c2c9;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
   body {
-    background: var(--bg); color: var(--text);
-    font: 15px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    padding-bottom: 84px;
+    margin: 0; background: var(--bg); color: var(--text);
+    font: -apple-system 16px/1.4 BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
   }
+  /* ---------- верхний заголовок Telegram ---------- */
   header {
-    position: sticky; top: 0; z-index: 5; background: linear-gradient(180deg, #101627 90%, rgba(16,22,39,0));
-    padding: 10px 14px 8px;
+    position: sticky; top: 0; z-index: 30;
+    padding: calc(8px + env(safe-area-inset-top)) 16px 10px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: .5px solid var(--line);
   }
-  header h1 { font-size: 17px; margin: 2px 0 10px; letter-spacing: .2px; }
-  nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  nav::-webkit-scrollbar { display: none; }
-  nav button {
-    flex: 0 0 auto; border: 1px solid var(--line); background: var(--card);
-    color: var(--text); border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer;
+  header .title { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; }
+  header .sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+
+  /* ---------- нижние табы (Telegram iOS) ---------- */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: flex; background: var(--card);
+    border-top: .5px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  nav button.active { background: var(--accent); border-color: var(--accent); color: #08131f; font-weight: 600; }
-  main { padding: 10px 14px 0; }
+  .tabbar button {
+    flex: 1; background: none; border: none; color: var(--muted);
+    font-size: 10px; padding: 6px 0 8px; cursor: pointer;
+  }
+  .tabbar button .ico { display: block; font-size: 22px; line-height: 26px; font-weight: 400; }
+  .tabbar button.active { color: var(--accent); }
+
+  main { padding: 12px 16px 8px; }
+
+  /* ---------- карточки Telegram ---------- */
   .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 12px 14px; margin: 0 0 12px;
+    background: var(--card); border-radius: var(--radius); margin: 0 0 12px;
+    padding: 12px 14px; box-shadow: 0 0 1px rgba(0,0,0,.08);
   }
-  .card h2 { font-size: 14px; margin: 0 0 8px; color: var(--accent); }
-  .row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .card h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em; }
+  .row { display: flex; justify-content: space-between; gap: 10px;
+    padding: 11px 2px; border-bottom: .5px solid var(--line); align-items: center; }
   .row:last-child { border-bottom: none; }
-  .row .k { color: var(--muted); }
-  .row .v { text-align: right; }
-  .level { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
-  .level:last-child { border-bottom: none; }
-  .lvl { font-weight: 700; color: var(--accent); min-width: 22px; }
-  .goal-name { flex: 1; }
-  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--card2); color: var(--muted); }
-  .badge.done { background: rgba(55,200,113,.15); color: var(--ok); }
-  .badge.planned { background: rgba(77,163,255,.15); color: var(--accent); }
-  .badge.no_data, .badge.skipped { background: rgba(255,184,77,.15); color: var(--warn); }
-  .badge.new { background: rgba(255,93,93,.15); color: var(--bad); }
-  .bar { height: 8px; border-radius: 6px; background: var(--card2); overflow: hidden; margin: 4px 0 8px; }
-  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); }
-  .btn {
-    display: block; width: 100%; border: none; border-radius: 12px; padding: 12px;
-    background: var(--accent); color: #08131f; font-size: 15px; font-weight: 600; cursor: pointer;
+  .row .k { color: var(--muted); font-size: 15px; }
+  .row .v { text-align: right; font-size: 15px; }
+
+  /* ---------- упражнение-строка (раскрывается) ---------- */
+  .ex { border-bottom: .5px solid var(--line); }
+  .ex:last-child { border-bottom: none; }
+  .ex-head { display: flex; align-items: center; gap: 10px; padding: 12px 2px; cursor: pointer; }
+  .ex-num { width: 24px; height: 24px; border-radius: 8px; background: var(--idle); color: #fff;
+    font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto; }
+  .ex-name { flex: 1; min-width: 0; }
+  .ex-name .t { font-size: 16px; line-height: 1.25; }
+  .ex-name .s { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .ex-head .chev { color: var(--muted); font-size: 13px; transform: rotate(0deg); transition: transform .15s; }
+  .ex.open .ex-head .chev { transform: rotate(180deg); }
+  .ex-body { display: none; padding: 0 2px 12px 36px; }
+  .ex.open .ex-body { display: block; }
+  .hinttxt { font-size: 13px; color: var(--muted); line-height: 1.35; margin: 2px 0 8px; }
+  .btns { display: flex; gap: 8px; }
+  .btns button { flex: 1; min-height: 44px; border-radius: 10px; border: none;
+    font-size: 15px; font-weight: 600; cursor: pointer; }
+  .b-done { background: var(--ok); color: #fff; }
+  .b-done.on { opacity: .45; }
+  .b-fail { background: color-mix(in srgb, var(--bad) 18%, var(--card)); color: var(--bad); }
+  .b-fail.on { background: var(--bad); color: #fff; }
+  textarea {
+    width: 100%; background: var(--bg); border: .5px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 10px 0 0; min-height: 60px;
+    font-family: inherit; resize: vertical;
   }
-  .btn.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
-  .btn:disabled { opacity: .5; }
-  input, textarea {
-    width: 100%; background: var(--card2); border: 1px solid var(--line); color: var(--text);
-    border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 4px 0 10px;
-  }
-  textarea { resize: vertical; min-height: 64px; }
-  label { font-size: 12px; color: var(--muted); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
-  .muted { color: var(--muted); font-size: 13px; }
-  .status-banner {
-    position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: rgba(15,20,32,.96); border-top: 1px solid var(--line); font-size: 13px; min-height: 40px;
-  }
-  .status-banner.err { color: var(--bad); }
-  .status-banner.ok { color: var(--ok); }
-  .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
-  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; margin-top: 8px; }
-  .photo-grid img { width: 100%; height: 90px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
-  .plus { display: flex; align-items: center; justify-content: center; min-height: 90px; border: 1px dashed var(--line);
-    border-radius: 10px; color: var(--muted); font-size: 24px; cursor: pointer; }
-  .fab {
-    position: fixed; right: 16px; bottom: 56px; width: 52px; height: 52px; border-radius: 50%;
-    background: var(--accent); color: #08131f; font-size: 26px; line-height: 52px; text-align: center;
-    cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.4); border: none;
-  }
-  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-  .tabs button { flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--text);
-    border-radius: 10px; padding: 8px; font-size: 13px; cursor: pointer; }
-  .tabs button.active { background: var(--card2); border-color: var(--accent); color: var(--accent); }
-  .hidden { display: none; }
+  .sendbtn { margin-top: 10px; width: 100%; min-height: 44px; border-radius: 10px;
+    background: var(--accent); color: #fff; border: none; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+  /* ---------- чипы статусов недели ---------- */
+  .chip { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
+    background: var(--idle); color: #fff; white-space: nowrap; }
+  .chip.done { background: var(--ok); }
+  .chip.now { background: var(--blue); }
+  .chip.fail { background: color-mix(in srgb, var(--bad) 16%, var(--card)); color: var(--bad); }
+  .chip.plan { background: color-mix(in srgb, var(--accent) 15%, var(--card)); color: var(--accent); }
+
+  /* ---------- прогресс-бар и календарь ---------- */
+  .bar { height: 6px; border-radius: 4px; background: var(--idle); overflow: hidden; opacity: .35; }
+  .bar i { display: block; height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--ok)); }
+  .cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+  .cal .d { position: relative; aspect-ratio: 1; border-radius: 10px; background: var(--card);
+    border: .5px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--muted); }
+  .cal .d.w { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .cal .d.m { background: color-mix(in srgb, var(--bad) 22%, var(--card)); color: var(--bad); border-color: transparent; }
+  .cal .d.t { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .cal .d.b::after { content: ''; position: absolute; inset: 0; border-radius: 10px;
+    background: repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,.18) 4px 8px); }
+
+  /* ---------- поля ---------- */
+  input { background: var(--bg); border: .5px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 11px 12px; font-size: 16px; width: 100%; margin: 4px 0 10px; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
+  .btn { display: block; width: 100%; min-height: 44px; border-radius: 10px; border: none;
+    background: var(--accent); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: var(--card); color: var(--text); border: .5px solid var(--line); }
+  .muted { color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .goal-head { display: flex; gap: 10px; align-items: baseline; }
+  .lvl { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .name { flex: 1; font-size: 16px; font-weight: 600; }
+  .plus { min-height: 44px; width: 100%; border-radius: 10px; border: .5px dashed var(--line);
+    background: none; color: var(--muted); font-size: 15px; cursor: pointer; }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+  .photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .banner { position: fixed; left: 16px; right: 16px; bottom: calc(64px + env(safe-area-inset-bottom));
+    background: #2c343c; color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 14px;
+    opacity: 0; transform: translateY(8px); transition: .18s; pointer-events: none; z-index: 40; max-width: 420px; margin: 0 auto; }
+  .banner.show { opacity: .96; transform: none; }
+  .banner.err { background: #7a2f26; }
+  .hidden { display: none !important; }
+
+  /* ---------- PIN ---------- */
+  #pinwrap { position: fixed; inset: 0; z-index: 60; background: var(--bg);
+    padding: calc(24px + env(safe-area-inset-top)) 24px 24px; }
+  #pinwrap .logo { font-size: 44px; text-align: center; margin: 18vh 0 6px; }
+  #pinwrap h2 { text-align: center; font-size: 17px; margin: 0 0 4px; }
+  #pinwrap .muted { text-align: center; margin-bottom: 18px; }
+  #pinwrap input { text-align: center; font-size: 24px; letter-spacing: 12px; }
+  #pinwrap .btn { max-width: 320px; margin: 8px auto; }
+  .sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.5); }
+  .sheet .in { position: absolute; left: 12px; right: 12px; bottom: 12px;
+    max-width: 420px; margin: 0 auto; background: var(--card); border-radius: 14px; padding: 16px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>🏋️ MaxFit</h1>
-  <nav id="nav">
-    <button data-view="goals" class="active">Цели</button>
-    <button data-view="profile">Профиль</button>
-    <button data-view="week">Неделя</button>
-    <button data-view="history">История</button>
-    <button data-view="gym">Зал</button>
-  </nav>
+<div id="pinwrap" class="hidden">
+  <div class="logo">🏋️</div>
+  <h2>MaxFit</h2>
+  <div class="muted">Введи PIN — он показан в логе installMaxFitMiniApp (выполнение функции в Apps Script)</div>
+  <input id="pininput" type="tel" inputmode="numeric" maxlength="6" placeholder="••••••">
+  <button class="btn" id="pinok">Войти</button>
+</div>
+
+<header id="hdr" class="hidden">
+  <div class="title" id="h_title">MaxFit</div>
+  <div class="sub" id="h_sub"></div>
 </header>
+
 <main id="app"></main>
-<button class="fab hidden" id="fab" title="Сохранить">✓</button>
-<div class="status-banner" id="banner">Загрузка…</div>
+
+<div class="tabbar" id="tabbar" style="display:none">
+  <button data-v="today" class="active"><span class="ico">🏋️</span>Сегодня</button>
+  <button data-v="week"><span class="ico">📅</span>Неделя</button>
+  <button data-v="progress"><span class="ico">📊</span>Прогресс</button>
+  <button data-v="goals"><span class="ico">🎯</span>Цели</button>
+  <button data-v="more"><span class="ico">⋯</span>Ещё</button>
+</div>
+<div class="banner" id="banner"></div>
 
 <script>
-/* MaxFit Mini App — витрина и ручная правка данных Google-книги.
- * Работает как Google Apps Script Web App: тот же проект Apps Script, что и
- * коллектор/отправитель, файл index.html (или maxfit-miniapp.html).
- * doGet раздаёт HTML; обмен данными — google.script.run (сервер читает/пишет
- * листы от имени владельца; никаких токенов в коде).
- * Резервный режим без Apps Script (локальный предпросмотр): данные не грузятся.
- */
 'use strict';
+/* ================= MaxFit Mini App v2 (коробка v3.4) =================
+ * Клиент: iOS-стиль Telegram UI, табы внизу. По умолчанию открывается «Сегодня»
+ * (нагрузка на сегодня из telegram_outbox — тот же текст, что придёт ботом).
+ * Экраны: Сегодня (упражнения: выполнено/не выполнено/комментарий → msg_log),
+ * Неделя (current_plan + чипы), Прогресс (календарь активности, вес, сводки),
+ * Цели (правка), Ещё (профиль, залы/площадки, фото оснащения, PIN).
+ * Сервер: тот же Apps Script (api = maxfitMiniAppApi). Для GitHub Pages
+ * укажи CFG.api = '<url>/exec' — тогда клиент ходит fetch'ем, PIN обязателен.
+ */
+var CFG = { api: '' }; // '' = страница живёт на /exec (google.script.run)
 var TG = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (TG && TG.ready) TG.ready();
-if (TG && TG.expand) TG.expand();
+if (TG && TG.ready) { TG.ready(); TG.expand(); }
+if (TG && TG.setHeaderColor) { try { TG.setHeaderColor('#17212b'); TG.setBackgroundColor('#17212b'); } catch (e) {} }
 
-var S = {          // состояние, придёт с сервера
-  loaded: false,
-  goals: [],       // [level, goal, how, start, current, target, updated]
-  state: {},       // state лист (ключ-значение)
-  plan: [],        // current_plan: [week_start, day_date, weekday, group, status, note]
-  weekly: [],      // weekly_summary: [week_start, planned, done, adherence, ...]
-  weight: [],      // body_weight: [date, kg, waist]
-  gym: [],         // gym_inventory: [date, gym, note, status, photo_url, analysis_note]
-  profile: {weight_kg: '', waist_cm: '', age_years: '', height_cm: ''},
-  view: 'goals'
-};
+var S = { view: 'today', data: null, pin: localStorage.getItem('maxfit_pin') || '', ex: {} };
 
 var app = document.getElementById('app');
 var banner = document.getElementById('banner');
-var fab = document.getElementById('fab');
-
-function say(msg, cls) {
+var btimer = 0;
+function say(msg, err) {
   banner.textContent = msg;
-  banner.className = 'status-banner ' + (cls || '');
+  banner.className = 'banner show' + (err ? ' err' : '');
+  clearTimeout(btimer);
+  btimer = setTimeout(function () { banner.className = 'banner'; }, 3400);
 }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
-function fmtDate(d) {  // '2026-12-15' -> '15.12'
-  var p = String(d || '').split('-');
-  return p.length === 3 ? p[2] + '.' + p[1] : (d || '');
-}
-var WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-function wd(dateIso) {
-  var p = String(dateIso || '').split('-').map(Number);
-  if (p.length !== 3) return '';
-  return WD[new Date(p[0], p[1] - 1, p[2]).getDay()];
-}
+var WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+function wd(d) { var p = String(d).split('-').map(Number); return p.length === 3 ? WD[new Date(p[0], p[1] - 1, p[2]).getDay()] : ''; }
+function dm(d) { var p = String(d).split('-'); return p.length === 3 ? p[2] + '.' + p[1] : String(d); }
 function pct(x) { return Math.round(100 * (Number(x) || 0)) + '%'; }
+function haptic() { if (TG && TG.HapticFeedback) { try { TG.HapticFeedback.impactOccurred('light'); } catch (e) {} } }
 
-/* ---------------- загрузка с сервера ---------------- */
-function load() {
-  if (!window.google || !google.script || !google.script.run) {
-    say('⚠️ Открыт как файл, не как Web App: данные недоступны. Запусти из меню бота.', 'err');
-    render();
+/* ============ API мост: google.script.run или fetch ============ */
+function api(fn, payload, cb) {
+  if (!CFG.api && window.google && google.script && google.script.run) {
+    var req = JSON.stringify({ fn: fn, payload: payload || {}, pin: S.pin });
+    google.script.run
+      .withSuccessHandler(function (res) { cb(JSON.parse(res)); })
+      .withFailureHandler(function (e) { cb({ ok: false, reason: String(e && e.message || e) }); })
+      .maxfitMiniAppApi(req);
     return;
   }
-  say('Загрузка…');
-  google.script.run
-    .withSuccessHandler(function (data) {
-      S.goals = data.goals || [];
-      S.state = data.state || {};
-      S.plan = data.plan || [];
-      S.weekly = data.weekly || [];
-      S.weight = data.weight || [];
-      S.gym = data.gym || [];
-      S.profile = {
-        weight_kg: (S.weight.length ? S.weight[S.weight.length - 1][1] : ''),
-        waist_cm: (S.weight.length ? (S.weight[S.weight.length - 1][2] || '') : ''),
-        age_years: S.state.age_years || '',
-        height_cm: S.state.height_cm || ''
-      };
-      S.loaded = true;
-      say(S.state.training_protocol ? 'protocol: ' + S.state.training_protocol : 'готово', 'ok');
-      render();
-    })
-    .withFailureHandler(function (e) {
-      say('Ошибка загрузки: ' + (e && e.message ? e.message : e), 'err');
-    })
-    .maxfitMiniAppRead();
+  if (!CFG.api) { cb({ ok: false, reason: 'NO_API: страница открыта вне Apps Script; для GitHub Pages заполни CFG.api' }); return; }
+  fetch(CFG.api, {
+    method: 'post',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'req=' + encodeURIComponent(JSON.stringify({ fn: fn, payload: payload || {}, pin: S.pin }))
+  }).then(function (r) { return r.text(); })
+    .then(function (t) { cb(JSON.parse(t)); })
+    .catch(function (e) { cb({ ok: false, reason: 'сеть: ' + e }); });
 }
 
-/* ---------------- сохранение ---------------- */
-function save(payload, okMsg) {
-  if (!window.google || !google.script || !google.script.run) { say('Нет связи с книгой', 'err'); return; }
-  say('Сохраняю…');
-  google.script.run
-    .withSuccessHandler(function (res) {
-      say(res && res.ok ? okMsg : 'Не сохранилось: ' + (res && res.reason || '?'), res && res.ok ? 'ok' : 'err');
-      load();
-    })
-    .withFailureHandler(function (e) { say('Ошибка: ' + (e && e.message ? e.message : e), 'err'); })
-    .maxfitMiniAppWrite(JSON.stringify(payload));
+/* ============ загрузка ============ */
+function boot() {
+  if (!S.pin) {
+    document.getElementById('pinwrap').classList.remove('hidden');
+    document.getElementById('pinok').onclick = pinGo;
+    document.getElementById('pininput').onkeydown = function (e) { if (e.key === 'Enter') pinGo(); };
+    return;
+  }
+  loadAll();
 }
-
-/* ---------------- экраны ---------------- */
-function render() {
-  document.querySelectorAll('#nav button').forEach(function (b) {
-    b.classList.toggle('active', b.dataset.view === S.view);
+function pinGo() {
+  var v = document.getElementById('pininput').value.replace(/\D/g, '');
+  if (!v) return;
+  S.pin = v;
+  api('read', null, function (r) {
+    if (r && r.ok) {
+      localStorage.setItem('maxfit_pin', v);
+      document.getElementById('pinwrap').classList.add('hidden');
+      loadAll();
+    } else { say(r && r.reason === 'BAD_PIN' ? 'Неверный PIN' : (r && r.reason || 'ошибка'), 1); }
   });
-  var f = {goals: viewGoals, profile: viewProfile, week: viewWeek, history: viewHistory, gym: viewGym}[S.view];
-  app.innerHTML = f();
-  var after = {profile: afterProfile, gym: afterGym}[S.view];
-  if (after) after();
-  fab.classList.add('hidden');
+}
+function loadAll() {
+  api('read', null, function (r) {
+    if (!r || !r.ok) { say((r && r.reason) || 'не загрузилось', 1); return; }
+    S.data = r.data;
+    document.getElementById('hdr').classList.remove('hidden');
+    document.getElementById('tabbar').style.display = 'flex';
+    document.getElementById('h_sub').textContent =
+      'вес ' + (S.data.state.current_weight_kg || '—') + ' кг · ' + (S.data.state.current_gym_week || '');
+    render();
+  });
 }
 
-function goalCard(g, i) {
-  var prog = '';
-  if (g[5] && /→/.test(g[5])) {
-    var parts = String(g[5]).split('→');
-    var from = parseFloat(String(parts[0]).replace(',', '.'));
-    var to = parseFloat(String(parts[1]).replace(',', '.'));
-    if (isFinite(from) && isFinite(to) && from !== to) {
-      var cur = parseFloat(String(g[4]).replace(',', '.')) || from;
-      var p = Math.max(0, Math.min(1, (from - cur) / (from - to)));
-      prog = '<div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div>' +
-             '<div class="muted">старт ' + esc(parts[0]).trim() + ' → цель ' + esc(parts[1]).trim() +
-             ' · сейчас ' + esc(g[4] || '—') + '</div>';
+/* ============ ПАРСЕР текста тренировки (тот же текст, что в Telegram) ============
+ * MaxFit / Ср 16.12 — Грудь + трицепс + кор 🔥 / дом (клуб), ~55 мин /
+ * Цель: … / Режим: … / «1. Разминка: дорожка 3 мин в горку»
+ * «2. Жим гантелей лёжа» + следующая строка «3 × 10; 28 кг (…)»
+ */
+function parseWorkout(text) {
+  var lines = String(text || '').split('\n').map(function (s) { return s.trim(); });
+  var meta = { title: '', venue: '', goal: '', regime: '', ex: [] };
+  var i = 1;
+  if (lines.length > 1) meta.title = lines[1];
+  for (; i < lines.length; i++) {
+    var L = lines[i];
+    if (/^Цель:/i.test(L)) { meta.goal = L; continue; }
+    if (/^Режим:/i.test(L)) { meta.regime = L; continue; }
+    if (!meta.venue && /[~≈]\d+\s*мин/.test(L) && !/^\d\./.test(L)) { meta.venue = L; continue; }
+    var m = /^(\d+)\.\s*(.+)$/.exec(L);
+    if (m && !/^[Зз]алог|^[Оо]тдых:|^[Оо]тч[её]т:|^🎯|^[#№]/.test(m[2])) {
+      var name = m[2];
+      var next = lines[i + 1] || '';
+      var spec = '', hint = '';
+      var sm = /^(.+?)\s*\((.+)\)$/.exec(name);
+      if (sm) { name = sm[1]; hint = sm[2]; }
+      if (/^\d+\s*×\s*\d/.test(next)) {
+        spec = next;
+        var nm = /\((.+)\)$/.exec(next);
+        if (nm) hint = hint ? hint + '; ' + nm[1] : nm[1];
+        i++;
+      }
+      meta.ex.push({ name: name, spec: spec, hint: hint });
     }
   }
-  return '<div class="card"><div class="level"><span class="lvl">' + esc(g[0]) + '</span>' +
-    '<span class="goal-name">' + esc(g[1]) + '</span>' +
-    '<span class="badge ' + (i === 0 ? 'done' : '') + '">' + (i === 0 ? 'приоритет' : 'уровень ' + esc(g[0])) + '</span></div>' +
-    (g[5] ? '<div class="muted" style="margin:4px 0 2px">ориентир: ' + esc(g[5]) + '</div>' + prog : '') +
-    '<div class="muted">актуально: ' + esc(g[6] || '—') + (g[2] ? ' · метрика: ' + esc(String(g[2]).slice(0, 80)) : '') + '</div>' +
-    '<button class="btn ghost" style="margin-top:10px" onclick="editGoal(' + i + ')">✏️ Править</button></div>';
+  return meta;
 }
 
-function viewGoals() {
-  var head = '<div class="card"><h2>Цели и приоритеты</h2>' +
-    '<div class="muted">Вес: ' + esc(S.profile.weight_kg || '—') + ' кг' +
-    (S.profile.waist_cm ? ' · талия ' + esc(S.profile.waist_cm) + ' см' : '') + ' · ' +
-    esc(S.state.weight_as_of || '') + '</div></div>';
-  var cards = S.goals.map(goalCard).join('');
-  var foot = '<p class="hint">Программа считается агентом из этих целей (цель → активность → история). ' +
-    'Правки вступают в силу вечером — на ближайшую тренировку.</p>';
-  return head + cards + foot;
+/* ============ рендер табов ============ */
+function render() {
+  document.querySelectorAll('#tabbar button').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.v === S.view);
+  });
+  var views = { today: vToday, week: vWeek, progress: vProgress, goals: vGoals, more: vMore };
+  app.innerHTML = views[S.view]();
+  document.getElementById('h_title').textContent = ({ today: 'Сегодня', week: 'Неделя',
+    progress: 'Прогресс', goals: 'Цели', more: 'Ещё' })[S.view];
+  if (S.view === 'today') afterToday();
 }
 
-function viewProfile() {
-  var w = S.weight, last = w.length ? w[w.length - 1] : null;
-  var rows = w.slice(-6).reverse().map(function (r) {
-    return '<div class="row"><span class="k">' + fmtDate(r[0]) + '</span><span class="v">' +
-      esc(r[1]) + ' кг' + (r[2] ? ' · ' + esc(r[2]) + ' см' : '') + '</span></div>';
-  }).join('') || '<div class="muted">нет записей</div>';
-  return '<div class="card"><h2>Профиль</h2>' +
-    '<label>Вес сегодня, кг</label><input id="p_weight" type="number" step="0.1" inputmode="decimal" placeholder="' + esc(S.profile.weight_kg || '') + '">' +
-    '<label>Талия, см (опционально)</label><input id="p_waist" type="number" step="0.5" inputmode="decimal" placeholder="' + esc(S.profile.waist_cm || '') + '">' +
-    '<div class="grid2"><div><label>Возраст</label><input id="p_age" type="number" inputmode="numeric" placeholder="' + esc(S.profile.age_years || '') + '"></div>' +
-    '<div><label>Рост, см</label><input id="p_height" type="number" inputmode="numeric" placeholder="' + esc(S.profile.height_cm || '') + '"></div></div>' +
-    '<button class="btn" onclick="saveProfile()">Сохранить</button>' +
-    '<p class="hint">Вес пишется в body_weight и state — агент увидит его вечером; возраст/рост — в state (для расчёта калорий).</p></div>' +
-    '<div class="card"><h2>⚖️ История веса</h2>' + rows + '</div>';
+/* ---------- СЕГОДНЯ ---------- */
+function vToday() {
+  var d = S.data;
+  var w = parseWorkout(d.todayText || d.tomorrowText);
+  var using = d.todayText ? 'сегодня' : 'завтра';
+  if (!d.todayText && !d.tomorrowText) {
+    return '<div class="card"><div class="muted" style="padding:16px 4px;text-align:center">' +
+      'На ' + (d.today === todayISO() ? 'сегодня' : 'дальше') + ' тренировки в плане нет — ближайший текст появится вечером накануне.' +
+      '<br><br>План недели — во вкладке «Неделя».</div></div>';
+  }
+  var exRows = w.ex.map(function (e, i) {
+    var st = S.ex[i];
+    var numCls = st === 'done' ? 'background:var(--ok)' : st === 'fail' ? 'background:var(--bad)' : '';
+    return '<div class="ex" id="ex' + i + '"><div class="ex-head" onclick="tog(' + i + ')">' +
+      '<span class="ex-num" style="' + numCls + '">' + (i + 1) + '</span>' +
+      '<span class="ex-name"><span class="t">' + esc(e.name) + '</span>' +
+      (e.spec ? '<span class="s">' + esc(e.spec) + '</span>' : '') + '</span>' +
+      '<span class="chev">▾</span></div>' +
+      '<div class="ex-body"><div class="hinttxt">' + (e.hint ? '💡 ' + esc(e.hint) : 'нажми, чтобы отметить или прокомментировать') + '</div>' +
+      '<div class="btns"><button class="b-done' + (st === 'done' ? ' on' : '') + '" onclick="exset(' + i + ',\'done\')">✓ Выполнено</button>' +
+      '<button class="b-fail' + (st === 'fail' ? ' on' : '') + '" onclick="exset(' + i + ',\'fail\')">✕ Не выполнил</button></div>' +
+      '<textarea id="exc' + i + '" placeholder="Комментарий: вес, замены, самочувствие…">' +
+      esc(st && st.note || '') + '</textarea></div></div>';
+  }).join('');
+  return '<div class="card">' +
+    (w.title ? '<div style="font-size:17px;font-weight:700;margin:2px 0 8px">' + esc(w.title) + (using === 'завтра' ? ' · завтра' : '') + '</div>' : '') +
+    (w.venue ? '<div class="muted" style="margin-bottom:8px">' + esc(w.venue) + '</div>' : '') +
+    (w.goal ? '<div class="muted" style="margin-bottom:2px">' + esc(w.goal) + '</div>' : '') +
+    (w.regime ? '<div class="muted" style="margin-bottom:8px">' + esc(w.regime) + '</div>' : '') +
+    '</div>' +
+    '<div class="card"><h3>Упражнения · отмечай по ходу</h3>' + (exRows || '<div class="muted">список пуст</div>') + '</div>' +
+    '<div class="card"><h3>Отправить отчёт агенту</h3>' +
+    '<div class="muted" style="margin-bottom:6px">Агент увидит отметки и комментарии вечером и закоммитит их как обычный отчёт из Telegram.</div>' +
+    '<button class="sendbtn" onclick="sendReport()">📤 Отчёт: ' + using + '</button></div>';
 }
+function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function afterToday() {}
+window.tog = function (i) { haptic(); var el = document.getElementById('ex' + i); el.classList.toggle('open'); };
+window.exset = function (i, val) {
+  haptic();
+  var st = S.ex[i] || {};
+  st.status = st.status === val ? '' : val;
+  S.ex[i] = st;
+  render();
+  var el = document.getElementById('ex' + i);
+  if (el) { el.classList.add('open'); var t = document.getElementById('exc' + i); if (t) t.focus(); }
+};
+window.sendReport = function () {
+  var d = S.data;
+  var w = parseWorkout(d.todayText || d.tomorrowText);
+  var lines = [];
+  Object.keys(S.ex).forEach(function (i) {
+    var st = S.ex[i], e = w.ex[i];
+    if (!e) return;
+    var note = (document.getElementById('exc' + i) || {}).value || st.note || '';
+    if (st.status || note) {
+      lines.push((parseInt(i, 10) + 1) + '. ' + e.name + ' — ' +
+        (st.status === 'done' ? 'выполнено' : st.status === 'fail' ? 'не выполнил' : 'частично') +
+        (note ? ' (' + note + ')' : ''));
+    }
+  });
+  if (!lines.length) { say('Отметь упражнения или напиши комментарий — иначе отчёт пустой', 1); return; }
+  var text = 'Отчёт из Mini App (' + todayISO() + '):\n' + lines.join('\n');
+  api('write', { kind: 'feedback', text: text }, function (r) {
+    if (r && r.ok) { say('✅ Отчёт отправлен — агент закоммитит вечером'); S.ex = {}; }
+    else { say((r && r.reason) || 'не отправилось', 1); }
+  });
+};
 
-function viewWeek() {
-  var rows = S.plan.map(function (r) {
-    var cls = (r[4] === 'done' || r[4] === 'partial') ? 'done' : (r[4] === 'planned' ? 'planned' : (r[4] === 'no_data' || r[4] === 'skipped') ? 'no_data' : '');
-    return '<div class="row"><span class="k">' + wd(r[1]) + ' ' + fmtDate(r[1]) + '</span>' +
-      '<span class="v">' + esc(r[3] || '') + ' <span class="badge ' + cls + '">' + esc(r[4]) + '</span></span></div>';
+/* ---------- НЕДЕЛЯ ---------- */
+function vWeek() {
+  var d = S.data;
+  var rows = (d.plan || []).slice(-7).map(function (r) {
+    var isToday = r[1] === d.today;
+    var chip;
+    if (r[4] === 'done' || r[4] === 'partial') chip = '<span class="chip done">сделано</span>';
+    else if (isToday) chip = '<span class="chip now">сейчас</span>';
+    else if (r[4] === 'no_data' || r[4] === 'skipped') chip = '<span class="chip fail">пропуск</span>';
+    else if (r[1] < d.today) chip = '<span class="chip fail">не отмечен</span>';
+    else chip = '<span class="chip plan">' + (r[4] || 'planned') + '</span>';
+    return '<div class="row"><span class="k">' + wd(r[1]) + ' · ' + dm(r[1]) + (isToday ? ' · сегодня' : '') + '</span>' +
+      '<span class="v">' + esc(r[3] || '') + ' ' + chip + '</span></div>';
   }).join('') || '<div class="muted">план пуст</div>';
-  var st = S.state;
-  return '<div class="card"><h2>Неделя ' + fmtDate(S.plan.length ? S.plan[0][0] : '') + '</h2>' + rows +
-    (st.regime ? '<div class="muted" style="margin-top:8px">Режим: ' + esc(st.regime) + '</div>' : '') +
-    (st.weekly_shape ? '<div class="muted">Форма недели: ' + esc(st.weekly_shape) + '</div>' : '') + '</div>' +
-    '<div class="card"><h2>Куда идём</h2><div class="row"><span class="k">зал недели</span><span class="v">' + esc(st.current_gym_week || '') + '</span></div>' +
-    '<div class="row"><span class="k">следующая неделя</span><span class="v">' + esc(st.next_week_gym || '') + '</span></div>' +
-    '<div class="row"><span class="k">последняя тренировка</span><span class="v">' + esc(st.last_workout_date || '') + '</span></div></div>';
+  return '<div class="card"><h3>Текущая неделя</h3>' + rows + '</div>' +
+    '<div class="card"><h3>Ротация залов</h3>' +
+    '<div class="row"><span class="k">эта неделя</span><span class="v">' + esc(d.state.current_gym_week || '—') + '</span></div>' +
+    '<div class="row"><span class="k">следующая</span><span class="v">' + esc(d.state.next_week_gym || '—') + '</span></div>' +
+    '<div class="muted" style="margin-top:8px">Сменить зал недели — вкладка «Ещё» → Залы.</div></div>';
 }
 
-function viewHistory() {
-  var rows = S.weekly.slice(-8).reverse().map(function (r) {
-    return '<div class="card"><div class="row"><span class="k">неделя ' + fmtDate(r[0]) + '</span><span class="v">' +
-      esc(r[2]) + '/' + esc(r[1]) + ' · ' + pct(r[3]) + '</span></div>' +
-      (r[4] ? '<div class="muted">✅ ' + esc(String(r[4]).slice(0, 140)) + '</div>' : '') +
-      (r[5] ? '<div class="muted">⚠️ ' + esc(String(r[5]).slice(0, 140)) + '</div>' : '') + '</div>';
-  }).join('') || '<div class="muted">нет сводок</div>';
-  var w = S.weight.map(function (r) { return Number(String(r[1]).replace(',', '.')); }).filter(isFinite);
-  var trend = w.length >= 2 ? (w[w.length - 1] - w[0]).toFixed(1) : null;
-  return '<div class="card"><h2>⚖️ Вес</h2>' + (trend !== null ?
-    '<div class="row"><span class="k">за ' + w.length + ' замеров</span><span class="v">' +
-    (trend > 0 ? '+' : '') + trend + ' кг</span></div>' : '<div class="muted">мало точек</div>') + '</div>' + rows;
+/* ---------- ПРОГРЕСС ---------- */
+function vProgress() {
+  var d = S.data;
+  var days = {};
+  (d.workoutDays || []).forEach(function (x) { days[x] = 1; });
+  var planMap = {};
+  (d.plan || []).forEach(function (r) { planMap[r[1]] = r[4]; });
+  var cells = '', month = '';
+  var dates = [];
+  var cur = new Date(); cur.setHours(12, 0, 0, 0);
+  for (var k = 41; k >= 0; k--) {
+    var dd = new Date(cur); dd.setDate(dd.getDate() - k);
+    var iso = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0');
+    dates.push(iso);
+  }
+  dates.forEach(function (iso) {
+    var mm = iso.slice(0, 7);
+    if (mm !== month) { if (month) cells += '</div>'; month = mm; cells += '<div class="muted" style="margin:10px 0 6px">' + month + '</div><div class="cal">'; }
+    var cls = 'd';
+    if (days[iso]) cls += ' w';
+    else if (planMap[iso] === 'no_data' || planMap[iso] === 'skipped') cls += ' m';
+    if (iso === d.today) cls += ' t';
+    cells += '<div class="' + cls + '">' + parseInt(iso.slice(8), 10) + '</div>';
+  });
+  cells += '</div>';
+  var w = d.weight || [];
+  var last = w.length ? w[w.length - 1] : null;
+  var first = w.length ? w[0] : null;
+  var trend = (last && first) ? (Number(last[1]) - Number(first[1])).toFixed(1) : null;
+  var wk = (d.weekly || []).slice(-6).reverse().map(function (r) {
+    return '<div class="row"><span class="k">нед. ' + dm(r[0]) + '</span><span class="v">' +
+      esc(r[2]) + '/' + esc(r[1]) + ' · ' + pct(r[3]) + '</span></div>';
+  }).join('');
+  return '<div class="card"><h3>⚖️ Вес</h3>' +
+    '<div class="row"><span class="k">сейчас</span><span class="v">' + (last ? esc(last[1]) + ' кг' : '—') + '</span></div>' +
+    (trend !== null ? '<div class="row"><span class="k">за период</span><span class="v">' + (trend > 0 ? '+' : '') + trend + ' кг</span></div>' : '') +
+    '<div class="bar" style="margin-top:10px"><i style="width:' + weightBar() + '%"></i></div>' +
+    (d.state.current_weight_kg && d.goals && d.goals[0] ? '<div class="muted" style="margin-top:6px">к цели №1: ' + esc(d.goals[0][1]) + '</div>' : '') +
+    '</div>' +
+    '<div class="card"><h3>Календарь активности · 6 недель</h3>' + cells +
+    '<div class="muted" style="margin-top:8px">🟩 тренировка была · 🟥 пропуск по плану · рамка — сегодня</div></div>' +
+    '<div class="card"><h3>Недельная приверженность</h3>' + (wk || '<div class="muted">нет сводок</div>') + '</div>';
+}
+function weightBar() {
+  var g = S.data.goals && S.data.goals[0];
+  if (!g || !g[5] || String(g[5]).indexOf('→') === -1) return 0;
+  var parts = String(g[5]).split('→');
+  var from = parseFloat(String(parts[0]).replace(',', '.')), to = parseFloat(String(parts[1]).replace(',', '.'));
+  var cur = parseFloat(String(S.data.state.current_weight_kg).replace(',', '.')) || from;
+  if (!isFinite(from) || !isFinite(to) || from === to) return 0;
+  return Math.max(0, Math.min(100, Math.round(100 * (from - cur) / (from - to))));
 }
 
-function viewGym() {
-  var items = S.gym.map(function (r, i) {
-    var cls = r[3] === 'new' ? 'new' : (r[3] === 'analyzed' ? 'done' : '');
-    return '<div class="card"><div class="row"><span class="k">' + fmtDate(r[0]) + ' · ' + esc(r[1] || '') + '</span>' +
-      '<span class="v"><span class="badge ' + cls + '">' + esc(r[3] || '') + '</span></span></div>' +
-      (r[4] ? '<img src="' + esc(r[4]) + '" alt="фото зала" style="max-width:100%;height:auto;border-radius:10px;margin:8px 0">' : '') +
-      (r[5] ? '<div class="muted">🔍 ' + esc(r[5]) + '</div>' : '') +
-      (r[3] === 'new' ? '<div class="muted">будет распознано и внесено до следующей тренировки 🔧</div>' : '') + '</div>';
-  }).join('') || '<div class="muted">фото зала ещё не добавляли</div>';
-  return '<div class="card"><h2>🏋️ Оснащение зала</h2>' +
-    '<label>Зал (например: дом / офис)</label><input id="g_gym" placeholder="офис">' +
-    '<label>Комментарий (что на фото)</label><input id="g_note" placeholder="новый тренажёр в углу у окон">' +
-    '<button class="btn" onclick="uploadGymPhoto()">📷 Прикрепить фото зала</button>' +
-    '<p class="hint">Фото сохраняется со статусом new — агент распознает его вечером и внесёт тренажёр в каталог ' +
-    '(exercise_index). Строку «будет проанализировано и внесено до следующего тренировочного дня» он подтверждает в отчёте 22:30.</p></div>' + items;
+/* ---------- ЦЕЛИ ---------- */
+function vGoals() {
+  var d = S.data;
+  var cards = (d.goals || []).map(function (g, i) {
+    return '<div class="card"><div class="goal-head"><span class="lvl">№' + esc(g[0]) + '</span>' +
+      '<span class="name">' + esc(g[1]) + '</span></div>' +
+      (g[5] ? '<div class="muted" style="margin:4px 0">' + esc(g[5]) + ' · сейчас ' + esc(g[4] || '—') + '</div>' : '') +
+      '<button class="btn ghost" style="margin-top:8px" onclick="editGoal(' + i + ')">Править</button></div>';
+  }).join('') || '<div class="muted">целей нет</div>';
+  return cards;
 }
-
-/* ---------------- действия ---------------- */
 window.editGoal = function (i) {
-  var g = S.goals[i];
-  app.innerHTML = '<div class="card"><h2>Правка цели ' + esc(g[0]) + '</h2>' +
-    '<label>Формулировка</label><input id="e_name" value="' + esc(g[1]) + '">' +
-    '<label>Текущее значение (вес, замер)</label><input id="e_cur" value="' + esc(g[4] || '') + '">' +
-    '<label>Ориентир (например: 95 → 90 кг)</label><input id="e_tgt" value="' + esc(g[5] || '') + '">' +
-    '<button class="btn" onclick="saveGoal(' + i + ')">Сохранить цель</button>' +
-    '<button class="btn ghost" style="margin-top:8px" onclick="back()">Отмена</button></div>';
+  var g = S.data.goals[i];
+  sheet('<h3>Правка цели №' + esc(g[0]) + '</h3>' +
+    '<label>Формулировка</label><input id="g_name" value="' + esc(g[1]) + '">' +
+    '<label>Текущее значение</label><input id="g_cur" value="' + esc(g[4] || '') + '">' +
+    '<label>Ориентир (например: 95 → 90 кг)</label><input id="g_tgt" value="' + esc(g[5] || '') + '">' +
+    '<button class="btn" style="margin-top:12px" onclick="saveGoal(' + i + ')">Сохранить</button>');
 };
 window.saveGoal = function (i) {
-  var g = S.goals[i].slice();
-  g[1] = document.getElementById('e_name').value.trim() || g[1];
-  g[4] = document.getElementById('e_cur').value.trim();
-  g[5] = document.getElementById('e_tgt').value.trim();
-  g[6] = new Date().toISOString().slice(0, 10);
-  save({kind: 'goals', goals: S.goals.map(function (x, j) { return j === i ? g : x; })},
-       'Цель обновлена — агент применит вечером');
+  var g = S.data.goals[i].slice();
+  g[1] = v('g_name') || g[1];
+  g[4] = v('g_cur');
+  g[5] = v('g_tgt');
+  g[6] = todayISO();
+  var goals = S.data.goals.map(function (x, j) { return j === i ? g : x; });
+  api('write', { kind: 'goals', goals: goals }, function (r) {
+    closeSheet();
+    if (r && r.ok) { say('Цель обновлена — агент применит вечером'); loadAll(); }
+    else { say((r && r.reason) || 'не сохранилось', 1); }
+  });
+};
+
+/* ---------- ЕЩЕ (профиль, залы, фото, PIN) ---------- */
+function vMore() {
+  var d = S.data;
+  var venues = (d.venues || []).map(function (r) {
+    return '<div class="row"><span class="k">🏢 ' + esc(r[0]) + '</span><span class="v">' +
+      esc(r[1] || '') + ' <button class="chip fail" style="border:none" onclick="delVenue(\'' + esc(r[0]).replace(/'/g, "\\'") + '\')">удалить</button></span></div>';
+  }).join('') || '<div class="muted">площадок нет — добавь ниже</div>';
+  var gym = (d.gym || []).slice().reverse().map(function (r) {
+    var st = r[3] === 'new' ? 'chip plan' : r[3] === 'analyzed' ? 'chip done' : 'chip';
+    return '<div class="row"><span class="k">' + dm(r[0]) + ' · ' + esc(r[1] || '') + '</span>' +
+      '<span class="v"><span class="' + st + '">' + esc(r[3] || '') + '</span></span></div>' +
+      (r[4] ? '<div class="photo-grid" style="margin:6px 0 10px"><img src="' + esc(r[4]) + '" alt="фото"></div>' : '') +
+      (r[5] ? '<div class="muted" style="margin:-4px 0 10px">🔍 ' + esc(r[5]) + '</div>' : '');
+  }).join('');
+  return '<div class="card"><h3>Профиль</h3>' +
+    '<div class="row"><span class="k">вес</span><span class="v">' + esc(d.state.current_weight_kg || '—') + ' кг (' + esc(d.state.weight_as_of || '') + ')</span></div>' +
+    '<button class="btn ghost" style="margin-top:10px" onclick="uiProfile()">Внести вес / возраст / рост</button></div>' +
+    '<div class="card"><h3>Залы и площадки</h3>' + venues +
+    '<div class="muted" style="margin:8px 0">Ротация: <b>' + esc(d.state.current_gym_week || '—') + '</b> → ' + esc(d.state.next_week_gym || '—') + '</div>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="uiVenue()">Добавить площадку</button></div>' +
+    '<div class="card"><h3>Оснащение зала (фото)</h3>' + (gym || '<div class="muted">фото ещё не добавляли</div>') +
+    '<button class="plus" style="margin-top:10px" onclick="uiGymPhoto()">📷 Прикрепить фото тренажёра</button>' +
+    '<div class="muted" style="margin-top:8px">Фото уходит агенту со статусом new — он распознает и внесёт в каталог до следующей тренировки.</div></div>' +
+    '<div class="card"><h3>О Mini App</h3><div class="muted">MaxFit Box v3.4 · данные — твоя Google-книга. ' +
+    'PIN: ' + (S.pin ? 'сохранён ✓' : '—') + ' · <a href="#" onclick="resetPin();return false" style="color:var(--accent)">сменить PIN</a>' +
+    '<br>Отчёты и правки подхватываются вечерним циклом агента (22:00 MSK).</div></div>';
+}
+window.uiProfile = function () {
+  sheet('<h3>Профиль</h3>' +
+    '<label>Вес, кг</label><input id="p_w" type="number" inputmode="decimal" step="0.1">' +
+    '<label>Талия, см</label><input id="p_wa" type="number" inputmode="decimal" step="0.5">' +
+    '<div style="display:flex;gap:10px"><div style="flex:1"><label>Возраст</label><input id="p_a" type="number" inputmode="numeric"></div>' +
+    '<div style="flex:1"><label>Рост, см</label><input id="p_h" type="number" inputmode="numeric"></div></div>' +
+    '<button class="btn" style="margin-top:12px" onclick="saveProfile()">Сохранить</button>');
 };
 window.saveProfile = function () {
-  var v = function (id) { return document.getElementById(id).value.trim(); };
-  save({kind: 'profile', weight_kg: v('p_weight'), waist_cm: v('p_waist'),
-        age_years: v('p_age'), height_cm: v('p_height')},
-       'Профиль сохранён');
+  api('write', { kind: 'profile', weight_kg: v('p_w'), waist_cm: v('p_wa'), age_years: v('p_a'), height_cm: v('p_h') },
+    function (r) {
+      closeSheet();
+      if (r && r.ok) { say('✅ Профиль сохранён — агент увидит вечером'); loadAll(); }
+      else { say((r && r.reason) || 'не сохранилось', 1); }
+    });
 };
-window.uploadGymPhoto = function () {
+window.uiVenue = function () {
+  sheet('<h3>Площадка</h3>' +
+    '<label>Название (дом / офис / клуб) — как в ротации</label><input id="v_n" placeholder="офис">' +
+    '<label>Тип</label><input id="v_t" placeholder="офис или дом">' +
+    '<label>Комментарий (что там, когда ходишь)</label><input id="v_c" placeholder="зал у офиса, будни утром">' +
+    '<button class="btn" style="margin-top:12px" onclick="saveVenue()">Сохранить</button>');
+};
+window.saveVenue = function () {
+  api('write', { kind: 'venue_save', name: v('v_n'), type: v('v_t'), note: v('v_c') }, function (r) {
+    closeSheet();
+    if (r && r.ok) { say('Площадка сохранена'); loadAll(); }
+    else { say((r && r.reason) || 'не сохранилось', 1); }
+  });
+};
+window.delVenue = function (name) {
+  api('write', { kind: 'venue_delete', name: name }, function (r) {
+    if (r && r.ok) { say('Площадка удалена'); loadAll(); }
+    else { say((r && r.reason) || 'не удалилось', 1); }
+  });
+};
+window.uiGymPhoto = function () {
   var inp = document.createElement('input');
-  inp.type = 'file';
-  inp.accept = 'image/*';
+  inp.type = 'file'; inp.accept = 'image/*';
   inp.onchange = function () {
     if (!inp.files || !inp.files[0]) return;
     var f = inp.files[0];
-    if (f.size > 5 * 1024 * 1024) { say('Фото больше 5 МБ — сожми, пожалуйста', 'err'); return; }
+    if (f.size > 4 * 1024 * 1024) { say('Фото больше 4 МБ — сожми, пожалуйста', 1); return; }
     var fr = new FileReader();
     fr.onload = function () {
-      var b64 = String(fr.result).split(',')[1];  // dataURL -> base64
-      var gym = document.getElementById('g_gym').value.trim() || 'зал';
-      var note = document.getElementById('g_note').value.trim();
-      save({kind: 'gym_photo', gym: gym, note: note,
-            mime: f.type || 'image/jpeg', data: b64},
-            'Фото зала загружено — агент распознает вечером');
+      var b64 = String(fr.result).split(',')[1];
+      api('write', { kind: 'gym_photo', gym: S.data.state.current_gym_week || '', note: 'фото из Mini App', mime: f.type, data: b64 },
+        function (r) {
+          if (r && r.ok) { say('📷 Фото уходит агенту — он внесёт до следующей тренировки'); loadAll(); }
+          else { say((r && r.reason) || 'не сохранилось', 1); }
+        });
     };
     fr.readAsDataURL(f);
   };
   inp.click();
 };
-window.back = function () { render(); };
+window.resetPin = function () {
+  localStorage.removeItem('maxfit_pin');
+  location.reload();
+};
 
-document.getElementById('nav').addEventListener('click', function (e) {
+/* ---------- bottom sheet ---------- */
+function sheet(inner) {
+  var w = document.createElement('div');
+  w.className = 'sheet';
+  w.innerHTML = '<div class="in">' + inner + '</div>';
+  w.onclick = function (e) { if (e.target === w) closeSheet(); };
+  document.body.appendChild(w);
+}
+function closeSheet() { var s = document.querySelector('.sheet'); if (s) s.remove(); }
+function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+document.getElementById('tabbar').addEventListener('click', function (e) {
   var b = e.target.closest('button');
   if (!b) return;
-  S.view = b.dataset.view;
+  haptic();
+  S.view = b.dataset.v;
   render();
+  window.scrollTo(0, 0);
 });
 
-load();
+boot();
 </script>
 </body>
 </html>
