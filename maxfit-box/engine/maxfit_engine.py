@@ -7,6 +7,7 @@ CLI:
   python3 -I maxfit_engine.py gather_evening     # контекст вечернего цикла (JSON)
   python3 -I maxfit_engine.py gather_weekly      # контекст недельного цикла (JSON)
   python3 -I maxfit_engine.py status             # состояние системы
+  python3 -I maxfit_engine.py profile            # профиль программы: цель → активность → история
   python3 -I maxfit_engine.py audit              # заполненность листов/мёртвые колонки
   python3 -I maxfit_engine.py food_test          # самопроверка листа food_log
   python3 -I maxfit_engine.py write <file.json>  # применить записи из JSON-спека
@@ -37,6 +38,16 @@ def connect():
     gc = gspread.service_account(filename=SA_KEY)
     return gc.open_by_key(SHEET_ID)
 
+# Кэш объектов листов: gspread при каждом sh.worksheet() заново читает метаданные
+# книги — при десятках обращений за цикл упираемся в квоту чтения Sheets (429).
+_WS_CACHE = {}
+
+def _ws(sh, name):
+    key = (sh.id, name)
+    if key not in _WS_CACHE:
+        _WS_CACHE[key] = sh.worksheet(name)
+    return _WS_CACHE[key]
+
 def _vals(sh, name, rng):
     return sh.worksheet(name).get_values(rng)
 
@@ -45,6 +56,194 @@ def now_msk_iso():
 
 def today_msk():
     return datetime.now(MSK).strftime("%Y-%m-%d")
+
+def _num(v):
+    """Число из ячейки: '2', '0,5', '40%' → float; иначе None."""
+    s = str(v if v is not None else "").strip().replace("%", "").replace("\xa0", "")
+    if not s:
+        return None
+    try:
+        return float(s.replace(",", "."))
+    except ValueError:
+        return None
+
+# ---------------------------------------------------------------- training profile (goal-first v1)
+# Порядок вывода программы: 1) ЦЕЛЬ (лист «цели») → 2) АКТИВНОСТЬ (что реально делал:
+# пропуски, adherence, любимое/запрещённое) → 3) ИСТОРИЯ (последние веса — только как
+# точка отсчёта для коэффициента режима, не как источник прогрессии).
+GOAL_CLASS_KEYWORDS = (
+    ("fat_loss", ("жир", "похуд", "снизить вес", "рельеф")),
+    ("lean_mass", ("масс", "гипертроф", "объём")),
+    ("strength", ("сил", "рекорд")),
+    ("health", ("здоров", "осанк", "мобильн", "гибк", "подвижн")),
+)
+GOAL_CLASS_LABELS = {"fat_loss": "снижение % жира / веса", "lean_mass": "мышечная масса",
+                     "strength": "сила", "health": "здоровье / осанка / мобильность",
+                     "general": "общая форма"}
+GOAL_RULES = {
+    "fat_loss": {
+        "strength": "3 рабочих подхода; 8–12 повторов (низ и изоляция 10–15); RPE 6–7, до отказа не доходим",
+        "rest": "базовые 90–120 с, изоляция 60 с; пары упражнений — суперсетом (плотность важнее веса)",
+        "progression": "двойная: сначала повторы до верхней границы во всех подходах при RPE ≤ 7, "
+                       "затем +2,5 кг (верх) / +5 кг (низ); прибавка после пропуска запрещена",
+        "finisher": "10–12 мин в конце каждой силовой: дорожка в горку (4–5 км/ч, уклон 10–12%) "
+                    "или интервалы 1 мин быстро / 1 мин спокойно; только разрешённое и любимое кардио",
+        "offday": "в дни без силовой — 20–30 мин ходьбы или мобилизации; шаги спрашивать в дневном отчёте",
+        "note": "главный рычаг — дефицит калорий; силовые сохраняют мышцы; якорь правды — динамика веса",
+    },
+    "lean_mass": {
+        "strength": "4 рабочих подхода; 6–10 повторов в базе, 10–15 в изоляции; RPE 7–8",
+        "rest": "базовые 2–3 мин, изоляция 60–90 с",
+        "progression": "двойная: повторы до верхней границы во всех подходах при RPE ≤ 8, затем +2,5 кг (верх) / +5 кг (низ)",
+        "finisher": "не обязателен; 5 мин лёгкого кардио в конце по желанию",
+        "offday": "в дни без силовой — мобилизация 10–15 мин, еда не ниже поддержки",
+        "note": "профицит 200–300 ккал; техника и сон важнее прибавок",
+    },
+    "strength": {
+        "strength": "4–5 подходов × 3–6 повторов в базе; RPE 7–8; изоляция 2 × 10–12",
+        "rest": "базовые 3 мин, изоляция 90 с",
+        "progression": "+2,5 кг когда все подходы сделаны на RPE ≤ 8; после пропуска — вес без прибавки",
+        "finisher": "не обязателен",
+        "offday": "мобилизация и сон",
+        "note": "перед тяжёлыми подходами — 2–3 разминочных с ростом веса",
+    },
+    "health": {
+        "strength": "2–3 подхода; 10–15 повторов; RPE ≤ 7, без боли; базовые — с комфортным весом",
+        "rest": "60–90 с",
+        "progression": "только повторы и амплитуда; вес растёт после 3 сессий без дискомфорта",
+        "finisher": "10 мин ходьбы в комфортном темпе",
+        "offday": "ежедневно 10 мин мобильности по целевой зоне",
+        "note": "показания к врачу при боли; мобильность целевой зоны — в каждом тексте тренировки",
+    },
+    "general": {
+        "strength": "3 подхода; 8–12 повторов; RPE 7",
+        "rest": "базовые 2 мин, изоляция 60 с",
+        "progression": "двойная: повторы до верхней границы, затем +2,5 кг (верх) / +5 кг (низ)",
+        "finisher": "5–10 мин кардио по желанию",
+        "offday": "ходьба",
+        "note": "профилактика и тонус",
+    },
+}
+
+def goal_class(text):
+    t = str(text or "").lower()
+    for cls, keys in GOAL_CLASS_KEYWORDS:
+        if any(k in t for k in keys):
+            return cls
+    return "general"
+
+def training_profile(sh, today=None, group=None):
+    """Детерминированный профиль тренировки. Возвращает dict: класс цели и её правила,
+    режим нагрузки (restart / hold / build) с причинами, форму недели, запреты.
+    `group` — плановая группа дня (для давности нагрузки по этой группе)."""
+    today = today or today_msk()
+    goals = [r for r in _vals(sh, "цели", "A2:G") if r and r[0].strip()]
+    levels = [r for r in goals if r[0].strip().isdigit()]
+    classes = [goal_class(r[1] if len(r) > 1 else "") for r in levels]
+    primary = classes[0] if classes else "general"
+    state = dict(_vals(sh, "state", "A1:B")[1:])
+    # --- активность: пропуски подряд до последнего прошедшего запланированного дня
+    plan = sorted([r for r in _vals(sh, "current_plan", "A2:F") if r and r[1] and r[0] <= today and r[1] < today],
+                  key=lambda r: r[1])
+    missed = [r for r in plan if r[4] in ("no_data", "skipped", "planned")]
+    streak = 0
+    for r in reversed(plan):
+        if r[4] in ("done", "partial"):
+            break
+        if r[4] in ("no_data", "skipped", "planned"):
+            streak += 1
+    # --- активность: adherence за 2 закрытые недели + текущая неделя
+    wsum = [r for r in _vals(sh, "weekly_summary", "A2:D") if r and r[0]]
+    done14 = planned14 = 0
+    for r in wsum[-2:]:
+        planned14 += _num(r[1]) or 0
+        done14 += _num(r[2]) or 0
+    done14 += sum(1 for r in plan if r[4] in ("done", "partial"))
+    planned14 += len([r for r in plan if r[4] in ("done", "partial", "no_data", "skipped")])
+    adher14 = round(done14 / planned14, 2) if planned14 else None
+    # --- активность: давность последней тренировки и группы
+    last_wo = state.get("last_workout_date", "") or ""
+    gap_days = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(last_wo, "%Y-%m-%d")).days if last_wo else None
+    group_last = {}
+    since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=28)).strftime("%Y-%m-%d")
+    for r in _vals(sh, "workouts", "A2:C"):
+        if r and r[0] >= since and len(r) > 2 and r[2]:
+            g = r[2]
+            if g not in group_last or r[0] > group_last[g]:
+                group_last[g] = r[0]
+    group_gap = None
+    if group:
+        for g, d in group_last.items():
+            if g.split(" + ")[0].split(" (")[0].lower() in group.lower():
+                group_gap = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(d, "%Y-%m-%d")).days
+                break
+    # --- цель: давность смены целей
+    goal_changed_on = state.get("goal_changed_on", "") or ""
+    if not goal_changed_on:
+        for r in reversed(_vals(sh, "goal_history", "A2:F")):
+            if len(r) > 2 and r[2].strip().lower() == "цель" and r[0]:
+                goal_changed_on = r[0]
+                break
+    goal_age = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(goal_changed_on[:10], "%Y-%m-%d")).days \
+        if goal_changed_on else None
+    # --- режим
+    reasons = []
+    if streak >= 2:
+        reasons.append(f"пропуски подряд: {streak}")
+    if adher14 is not None and adher14 < 0.5:
+        reasons.append(f"adherence за 2 недели {adher14:.0%} < 50%")
+    if goal_age is not None and goal_age <= 7:
+        reasons.append(f"цели обновлены {goal_changed_on} ({goal_age} дн. назад) — первая неделя без прибавок")
+    if gap_days is not None and gap_days > 14:
+        reasons.append(f"последняя тренировка {last_wo} ({gap_days} дн. назад)")
+    regime = "restart"
+    if not reasons:
+        if streak == 1:
+            regime, reasons = "hold", ["пропуск в последний запланированный день — веса без прибавки"]
+        elif adher14 is not None and adher14 < 0.75:
+            regime, reasons = "hold", [f"adherence за 2 недели {adher14:.0%} — веса без прибавки"]
+        elif gap_days is not None and gap_days > 7:
+            regime, reasons = "hold", [f"последняя тренировка {gap_days} дн. назад — веса без прибавки"]
+        else:
+            regime, reasons = "build", ["без пропусков, adherence ≥ 75% — двойная прогрессия"]
+    if regime == "restart" and (streak >= 3 or (gap_days is not None and gap_days > 14)):
+        load_factor = 0.85
+    else:
+        load_factor = 0.9 if regime == "restart" else 1.0
+    # --- форма недели
+    planned_wk = _num(state.get("planned_days_next_week")) or 5
+    a4 = _num(state.get("adherence_4w_avg"))
+    ratio4 = (a4 / planned_wk) if a4 is not None and a4 > 1 else (a4 if a4 is not None else None)
+    shape = "full_body_3+2" if (ratio4 is not None and ratio4 < 0.6) else "split_rotation"
+    ei = _vals(sh, "exercise_index", "A2:I")
+    banned = sorted({r[0] for r in ei if r and len(r) > 7 and r[7]})
+    try:
+        prefs = json.loads(state.get("active_preferences", "{}") or "{}")
+    except ValueError:
+        prefs = {}
+    goal_lines = [f"{i + 1}) {r[1]}" for i, r in enumerate(levels)]
+    return {
+        "protocol": "goal-first-v1",
+        "goal_class": primary, "goal_label": GOAL_CLASS_LABELS[primary],
+        "goal_classes_by_level": classes, "goal_lines": goal_lines,
+        "goal_rules": GOAL_RULES[primary],
+        "regime": regime, "regime_reasons": reasons, "load_factor": load_factor,
+        "activity": {"missed_streak": streak, "missed_days": [r[1] for r in missed],
+                     "adherence_14d": adher14, "last_workout_date": last_wo,
+                     "last_workout_gap_days": gap_days, "group_last_dates": group_last,
+                     "group_gap_days": group_gap},
+        "weekly_shape": shape, "adherence_4w_ratio": ratio4,
+        "banned_exercises": banned,
+        "disliked": prefs.get("disliked", []), "liked": prefs.get("liked", []),
+        "goal_changed_on": goal_changed_on,
+    }
+
+def regime_line(profile):
+    """Строка «Режим: …» для текста тренировки (маркер протокола goal-first в outbox)."""
+    label = {"restart": "перезапуск — веса ниже последних известных, без прибавок",
+             "hold": "удержание — веса как в прошлый раз, без прибавок",
+             "build": "развитие — двойная прогрессия (сначала повторы, потом вес)"}[profile["regime"]]
+    return f"Режим: {label}."
 
 # ---------------------------------------------------------------- gather
 def gather_evening(sh):
@@ -79,12 +278,15 @@ def gather_evening(sh):
                "last_date": r[4], "office": r[5], "home": r[6],
                "banned": r[7], "review": r[8]}
               for r in ei[1:] if r[0]]
+    group_tomorrow = plan_tomorrow[0][3] if plan_tomorrow and len(plan_tomorrow[0]) > 3 else None
     return {"today": today, "tomorrow": tomorrow, "gym_tomorrow": gym_tomorrow,
             "new_msgs": new_msgs, "photo_msgs": photo_msgs,
             "plan_today": plan_today, "plan_tomorrow": plan_tomorrow,
             "daily_log_today": dl_today, "recent_facts": recent_facts,
             "food_log_today": food_today,
-            "state": state, "exercise_index": ex_idx}
+            "state": state, "exercise_index": ex_idx,
+            # профиль программы: цель → активность → история (веса/повторы брать отсюда)
+            "training_profile": training_profile(sh, today=today, group=group_tomorrow)}
 
 def gather_weekly(sh):
     today = today_msk()
@@ -120,7 +322,9 @@ def gather_weekly(sh):
             "weekly_summary_last8": wsum, "facts_14d": facts_14d,
             "plan_this_week": plan_this_week, "banned_exercises": banned,
             "recent_rotation": recent_rot, "daily_log_7d": dl_7d,
-            "food_log_7d": food_7d}
+            "food_log_7d": food_7d,
+            # профиль программы на следующую неделю: цель → активность → история
+            "training_profile": training_profile(sh, today=today)}
 
 # ---------------------------------------------------------------- write
 def mark_msg_processed(sh, update_ids, marker):
@@ -274,6 +478,61 @@ def update_state(sh, key_values):
             n += 1
     return n
 
+def upsert_state(sh, key_values):
+    """key_values: dict. Существующие ключи обновляет, новые дописывает в state (RAW)."""
+    st = _ws(sh, "state")
+    vals = st.get_values("A2:B")
+    key_to_row = {r[0]: i + 2 for i, r in enumerate(vals) if r}
+    appended = 0
+    for k, v in key_values.items():
+        row = key_to_row.get(k)
+        if row:
+            st.update_acell(f"B{row}", str(v))
+        else:
+            st.append_row([k, str(v)], value_input_option="RAW", insert_data_option="INSERT_ROWS")
+            appended += 1
+    return {"updated": len(key_values) - appended, "appended": appended}
+
+def update_goals_sheet(sh, rows):
+    """rows: строки уровней (7 колонок: уровень, цель, как_измеряем, старт, текущее,
+    ориентир, обновлено). Заменяет строки с числовым уровнем; строки без уровня
+    («Ограничения», «Формат») сохраняет. Заголовок не меняет."""
+    ws = _ws(sh, "цели")
+    vals = ws.get_values("A1:G")
+    header = vals[0] if vals else ["уровень", "цель", "как_измеряем", "старт", "текущее", "ориентир", "обновлено"]
+    keep = [r for r in vals[1:] if r and not r[0].strip().isdigit()]
+    data = [header] + [[str(c) for c in r] for r in rows] + [[str(c) for c in r] for r in keep]
+    ws.clear()
+    ws.update(data, "A1", value_input_option="RAW")
+    return {"levels": len(rows), "kept_rows": len(keep)}
+
+def requeue_outbox(sh, job_key, text=None, allow_past=False):
+    """Вернуть строку outbox в pending для повторной отправки (текст можно заменить),
+   -metadata попытки очищаются. Только kind=workout и только на сегодняшний
+    workout_date: строка за прошлый день отправитель пометит expired."""
+    ob = _ws(sh, "telegram_outbox")
+    vals = ob.get_values("A2:L")
+    for i, r in enumerate(vals, start=2):
+        if r and r[0] == job_key:
+            status = r[5] if len(r) > 5 else ""
+            if status == "pending":
+                if text:
+                    ob.update_acell(f"E{i}", text)
+                return {"ok": True, "job_key": job_key, "action": "text_updated", "row": i}
+            wdate = r[3] if len(r) > 3 else ""
+            if r[1] != "workout":
+                return {"ok": False, "reason": "requeue только для kind=workout"}
+            if wdate != today_msk() and not allow_past:
+                return {"ok": False, "reason": f"workout_date {wdate} != сегодня {today_msk()}; "
+                                                "строка истечёт — повторная отправка бессмысленна"}
+            if text:
+                ob.update(f"E{i}:L{i}", [[text, "pending", "", "", "", "", ""]], value_input_option="RAW")
+            else:
+                ob.update(f"F{i}:L{i}", [["pending", "", "", "", "", ""]], value_input_option="RAW")
+            return {"ok": True, "job_key": job_key, "action": "requeued",
+                    "was_status": status, "row": i}
+    return {"ok": False, "reason": "job_key not found"}
+
 def append_credits(sh, event, credits):
     cl = sh.worksheet("credits_log")
     ts = datetime.now(MSK).strftime("%d.%m.%Y %H:%M")
@@ -393,6 +652,14 @@ def apply_writes(sh, spec):
         report["next_week_plan"] = write_next_week_plan(sh, spec["next_week_plan"])
     if "state_updates" in spec:
         report["state"] = update_state(sh, spec["state_updates"])
+    if "state_upsert" in spec:
+        report["state_upsert"] = upsert_state(sh, spec["state_upsert"])
+    if "goals_update" in spec:
+        report["goals_update"] = update_goals_sheet(sh, spec["goals_update"])
+    if "outbox_requeue" in spec:
+        rq = spec["outbox_requeue"]
+        report["outbox_requeue"] = [requeue_outbox(sh, q["job_key"], q.get("text"), q.get("allow_past", False))
+                                    for q in (rq if isinstance(rq, list) else [rq])]
     if "rebuild_week" in spec:
         report["rebuild_week"] = rebuild_week_plan(sh, spec["rebuild_week"])
     if "food_log_rows" in spec:
@@ -463,7 +730,10 @@ def food_test(sh):
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "status"
     sh = connect()
-    if mode == "gather_evening":
+    if mode == "profile":
+        # тренировочный профиль: цель → активность → история (goal-first v1)
+        print(json.dumps(training_profile(sh), ensure_ascii=False, indent=2))
+    elif mode == "gather_evening":
         print(json.dumps(gather_evening(sh), ensure_ascii=False, indent=2))
     elif mode == "gather_weekly":
         print(json.dumps(gather_weekly(sh), ensure_ascii=False, indent=2))
