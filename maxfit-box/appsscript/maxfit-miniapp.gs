@@ -1,41 +1,31 @@
 /**
- * MaxFitMiniApp.gs v3 — сервер Telegram Mini App (коробка v3.5).
+ * MaxFitMiniApp.gs v3.1 — сервер Telegram Mini App (коробка v3.5).
  *
- * ЧТО НОВОГО В v3 (против v2):
- * - First-run PIN: installMaxFitMiniApp генерирует стартовый PIN (4 цифры) и
- *   кладёт сообщение с ним в telegram_outbox — бот пришлёт его в Telegram;
- *   владелец копирует и при первом запуске мини-аппа меняет на свой PIN
- *   (4 цифры). PIN больше нигде показывать не нужно.
- * - Вход через привязку: fn='auth' со стартовым PIN; если PIN ещё стартовый
- *   (state miniapp_pin_stage = initial), API требует смену — возвращает
- *   MUST_CHANGE_PIN; set-pin сохраняет новый PIN в Script Properties и
- *   переводит stage в custom. Анализатор запускается один раз — после смены.
- * - API питания: fn=read возвращает food_log (история питания, kcal/белок),
- *   таргеты дня (kcal/белок) из state, fn=write kind=meal добавляет запись
- *   (агент вечером распознаёт фото и уточнит оценки — Mini App не считает
- *   ккал сам и не выдумывает).
- * - state.miniapp_api_url: адрес деплоя /exec — чтобы клиент с GitHub Pages
- *   нашёл API без правки кода (fn='cfg' по GET, без PIN).
+ * ЧТО НОВОГО В v3.1 (против v3):
+ * - Код первого входа отправляется ПРЯМО БОТОМ сразу при запуске
+ *   installMaxFitMiniApp: токен и chat_id уже в этом проекте Apps Script
+ *   (MAXFIT_TELEGRAM_TOKEN + MAXFIT_CONFIG) — сообщение с кодом приходит в
+ *   Telegram за секунды, без очереди outbox и окон отправителя 09:00/22:30
+ *   (kind=miniapp_pin отправитель не признаёт — эта дорога закрыта).
+ * - Если в Properties остался код НЕ из 4 цифр (шестизначный от v2) и PIN
+ *   ещё не меняли — генерируется новый 4-значный и присылается сообщением.
+ * - Вход: fn='auth' со стартовым PIN; пока PIN стартовый (stage=initial),
+ *   API требует смену (MUST_CHANGE_PIN); set-pin сохраняет свой PIN (4
+ *   цифры) и переводит stage в custom. Дальше автологин в приложении.
+ * - API питания: read → food_log (история) + таргеты (kcal_target /
+ *   protein_target) из state; write kind=meal — приём пищи/фото блюда
+ *   (агент вечером уточнит оценки; Mini App ккал не считает и не выдумывает).
+ * - state.miniapp_api_url — адрес деплоя /exec для клиента с GitHub Pages.
  *
- * УСТАНОВКА (вариант Б, без Google-плашки, ~7 минут):
- * 1. Apps Script: MaxFitMiniApp.gs ← этот код; HTML-файл
- *    «MaxFitMiniAppIndex» ← maxfit-miniapp.html из коробки.
- * 2. Запусти installMaxFitMiniApp: создаст листы (venues/gym_inventory
- *    уже есть — проверит), сгенерирует стартовый PIN и положит сообщение
- *    «Mini App: код первого входа NNNN» в outbox (бот пришлёт в 09:00 или
- *    сразу, если отправитель уже в окне).
+ * УСТАНОВКА (3 шага):
+ * 1. Apps Script: MaxFitMiniApp.gs ← этот код (заменить ЦЕЛИКОМ); HTML-файл
+ *    «MaxFitMiniAppIndex» ← maxfit-miniapp.html из коробки (сохранить).
+ * 2. Запусти installMaxFitMiniApp — сообщение с кодом первого входа придёт
+ *    ботом сразу. Открой Mini App, введи код, придумай свой PIN (4 цифры).
  * 3. Deploy → New deployment → Web app: Execute as: Me; Who has access:
- *    Anyone with the link. URL (…/exec) выполни в setMiniappApiUrl('…/exec')
- *    (ниже в этом файле) — клиент с GitHub Pages найдёт API автоматически.
- * 4. GitHub: персональный публичный репозиторий (например, maxfit-app):
- *    положи index.html (это maxfit-miniapp.html), config.json
- *    {"api": "…/exec"} и settings.yml с веткой main; включи Pages
- *    (Settings → Pages → Deploy from branch: main, /(root)).
- *    Ссылка вида https://<user>.github.io/maxfit-app/ — её и вписать
- *    в BotFather → /mybots → Bot Settings → Menu Button → Web App.
- * 5. Открой Mini App из меню бота → первый запуск: «Код из Telegram»
- *    (стартовый PIN из сообщения) → «Придумай свой PIN» (4 цифры).
- *    Дальше вход по своему PINу, автологин — PIN хранится в localStorage.
+ *    Anyone with the link. URL (…/exec) пришли агенту — он сам впишет его в
+ *    config.json на GitHub Pages и в state.miniapp_api_url. Menu Button
+ *    бота ← https://<user>.github.io/maxfit-app/ (без Google-плашки).
  */
 
 var MAXFIT_MINIAPP = {
@@ -95,37 +85,53 @@ function installMaxFitMiniApp() {
   }
   var props = PropertiesService.getScriptProperties();
   var pin = props.getProperty('MAXFIT_MINIAPP_PIN');
-  if (!pin) {
+  var stage = props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial';
+  // Новый 4-значный код, если PIN нет или остался шестизначный (v2) и не менялся
+  if (!pin || (stage !== 'custom' && String(pin).replace(/\D/g, '').length !== MAXFIT_MINIAPP.pinLength)) {
     pin = String(Math.floor(1000 + Math.random() * 9000)); // 4 цифры
     props.setProperty('MAXFIT_MINIAPP_PIN', pin);
     props.setProperty('MAXFIT_MINIAPP_PIN_STAGE', 'initial');
+    stage = 'initial';
   }
-  // сообщение боту: код первого входа (отправитель возьмёт из outbox)
-  queuePinMessage_(ss, pin, props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial');
   upsertStatus_(ss, 'miniapp_version', 'box-v3.5');
   upsertStatus_(ss, 'miniapp_installed_at',
     Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd HH:mm'));
-  Logger.log('installMaxFitMiniApp: PIN отправлен сообщением бота (telegram_outbox).');
-  return {ok: true, created: created,
-    note: 'Стартовый PIN придёт сообщением бота; при первом запуске App попросит сменить его на твой.'};
+  if (stage === 'custom') {
+    return {ok: true, created: created,
+      note: 'PIN уже сменён — код не нужен, входи со своим PINом.'};
+  }
+  // ПРЯМАЯ отправка кода ботом (токен и chat_id — в этом же проекте Apps Script)
+  var sent = sendPinDirect_(pin);
+  return {ok: sent.ok, created: created,
+    note: sent.ok ? 'Код первого входа отправлен ботом в Telegram — проверь сообщения.'
+      : 'Не отправилось: ' + sent.reason};
 }
 
-/** Сообщение с кодом первого входа в outbox (kind=miniapp_pin). */
-function queuePinMessage_(ss, pin, stage) {
-  var sh = ss.getSheetByName('telegram_outbox');
-  if (!sh) throw new Error('нет листа telegram_outbox — сначала поставь коллектор');
-  // одноразовость: не класть второй код, пока не сменил PIN
-  var data = sh.getDataRange().getValues();
-  for (var i = 1; i < data.length; i++) {
-    if (data[i][1] === 'miniapp_pin' && data[i][5] !== 'sent') return; // уже ждёт
+/** Прямая отправка кода ботом: sendMessage через токен отправителя.
+ *  Не через telegram_outbox: отправитель признаёт только workout/daily_report/
+ *  weekly_summary и шлёт в окна 09:00/22:30 — код нужен сразу. */
+function sendPinDirect_(pin) {
+  try {
+    var token = (PropertiesService.getScriptProperties()
+      .getProperty('MAXFIT_TELEGRAM_TOKEN') || '').trim();
+    if (!token) return {ok: false, reason: 'нет MAXFIT_TELEGRAM_TOKEN в Script Properties (проект отправителя?)'};
+    var chatId;
+    try { chatId = MAXFIT_CONFIG.chatId; } catch (e) { chatId = ''; }
+    if (!chatId) return {ok: false, reason: 'нет MAXFIT_CONFIG.chatId (конфиг коллектора)'};
+    var text = 'MaxFit\n🔐 Mini App: код первого входа ' + pin +
+      '\nСкопируй его и открой Mini App (меню бота) — приложение попросит сменить код на твой собственный (4 цифры). Код одноразовый: после смены это сообщение можно удалить.';
+    var resp = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({chat_id: chatId, text: text,
+        link_preview_options: {is_disabled: true}})
+    });
+    var body;
+    try { body = JSON.parse(resp.getContentText()); } catch (e) { body = null; }
+    if (resp.getResponseCode() === 200 && body && body.ok) return {ok: true};
+    return {ok: false, reason: 'Telegram вернул ' + resp.getResponseCode()};
+  } catch (err) {
+    return {ok: false, reason: String(err && err.message || err)};
   }
-  if (stage === 'custom') return; // PIN уже сменён — код не нужен
-  var now = new Date();
-  var text = 'MaxFit\n🔐 Mini App: код первого входа ' + pin +
-    '\nСкопируй его и открой Mini App (меню бота) — приложение попросит сменить код на твой собственный. Код одноразовый: после смены это сообщение можно удалить.';
-  sh.appendRow(['miniapp_pin:' + now.getTime(), 'miniapp_pin',
-    Utilities.formatDate(now, MAXFIT_MINIAPP.tz, "yyyy-MM-dd'T'HH:mm:ss+03:00"),
-    '', text, 'pending']);
 }
 
 /** Выполни один раз после деплоя: адрес /exec для клиента с GitHub Pages. */
@@ -393,5 +399,5 @@ function upsertStatus_(ss, key, value) {
 function maxfitMiniAppSelfTest() {
   var r = JSON.parse(maxfitMiniAppApi(JSON.stringify({fn: 'auth', pin: 'wrong'})));
   Logger.log('PIN-защита: ' + (r.reason === 'BAD_PIN' ? 'OK' : 'FAIL ' + r.reason));
-  Logger.log('Стартовый PIN придёт сообщением бота (outbox kind=miniapp_pin).');
+  Logger.log('Код первого входа шлётся напрямую ботом при запуске installMaxFitMiniApp.');
 }
