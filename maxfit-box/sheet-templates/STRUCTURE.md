@@ -35,6 +35,10 @@
   F:pain_notes, G:workout_planned, H:workout_done, I:workout_type,
   J:feedback, K:notes)
 - **body_weight** (A:date, B:weight_kg, C:waist_cm)
+- **gym_inventory** (A:added_at, B:gym, C:note, D:status, E:photo_url,
+  F:analysis_note): фото оснащения зала из Mini App; status new → analyzed
+  (агент распознал и внёс в exercise_index) / failed (причина в
+  analysis_note). Лист создаёт installMaxFitMiniApp — руками не создавайте
 
 ## Машина Apps Script (создают установщики, руками не трогать)
 
