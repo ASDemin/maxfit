@@ -39,6 +39,10 @@
   F:analysis_note): фото оснащения зала из Mini App; status new → analyzed
   (агент распознал и внёс в exercise_index) / failed (причина в
   analysis_note). Лист создаёт installMaxFitMiniApp — руками не создавайте
+- **venues** (A:name, B:type, C:note, D:photo_url, E:updated): площадки
+  занятий пользователя (дом / офис / клуб…). Несколько, по желанию;
+  корректируются в Mini App, хранятся до удаления. Лист создаёт
+  installMaxFitMiniApp
 
 ## Машина Apps Script (создают установщики, руками не трогать)
 
