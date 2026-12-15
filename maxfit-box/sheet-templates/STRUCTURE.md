@@ -6,6 +6,7 @@
 
 ## Оперативные листы
 
+- **state**: добавь `kcal_target`, `protein_target` (таргеты питания, считает агент) и `miniapp_api_url` (адрес деплоя /exec)
 - **state** (A:key, B:value): current_gym_week [gym_a], next_week_gym [home],
   current_weight_kg, weight_as_of, last_workout_date, adherence_4w_avg,
   active_pains, goals_snapshot_date, week_rotation_index [1], deload_week [none]
@@ -39,6 +40,7 @@
   F:analysis_note): фото оснащения зала из Mini App; status new → analyzed
   (агент распознал и внёс в exercise_index) / failed (причина в
   analysis_note). Лист создаёт installMaxFitMiniApp — руками не создавайте
+- **telegram_outbox**: kind может быть `workout`, `daily_report`, `weekly_summary`, `miniapp_pin` (код первого входа Mini App; окно отправки — как у workout)
 - **venues** (A:name, B:type, C:note, D:photo_url, E:updated): площадки
   занятий пользователя (дом / офис / клуб…). Несколько, по желанию;
   корректируются в Mini App, хранятся до удаления. Лист создаёт
