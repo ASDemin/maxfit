@@ -540,7 +540,7 @@ def append_credits(sh, event, credits):
     return True
 
 # ---------------------------------------------------------------- photo / food
-def fetch_photo(sh, url, update_id, photos_dir="/home/z/my-project/scripts/photos"):
+def fetch_photo(sh, url, update_id, photos_dir="photos"):
     """Скачивает фото по ссылке Drive (writeback от коллектора v2) в photos_dir.
     Возвращает dict {ok, path, sha256}. Использовать внутри try (урок 02.12:
     повторная обработка не посылать в msg_log повторно, если файл уже скачан)."""
