@@ -149,24 +149,10 @@ function maxfitMiniAppApi(reqJson) {
     var props = PropertiesService.getScriptProperties();
     var pin = String(props.getProperty('MAXFIT_MINIAPP_PIN') || '');
     var stage = String(props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial');
-    if (!pin) return JSON.stringify({ok: false, reason: 'PIN_NOT_INSTALLED: запусти installMaxFitMiniApp'});
-    if (req.fn === 'auth') {
-      if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
-      if (stage === 'initial') return JSON.stringify({ok: false, reason: 'MUST_CHANGE_PIN', change: true});
-      return JSON.stringify({ok: true});
-    }
-    if (req.fn === 'set-pin') {
-      if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
-      var np = String(req.newPin || '').replace(/\D/g, '');
-      if (np.length !== MAXFIT_MINIAPP.pinLength) {
-        return JSON.stringify({ok: false, reason: 'PIN_MUST_BE_4_DIGITS'});
-      }
-      if (np === pin) return JSON.stringify({ok: false, reason: 'Новый PIN совпадает со стартовым'});
-      props.setProperty('MAXFIT_MINIAPP_PIN', np);
-      props.setProperty('MAXFIT_MINIAPP_PIN_STAGE', 'custom');
-      return JSON.stringify({ok: true});
-    }
-    if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
+    // v3.5: PIN-гейт снят владельцем — вход без пароля (fn=auth/set-pin
+    // оставлены для старых клиентов, всегда ok). PIN остаётся в props,
+    // чтобы старые версии приложения не падали.
+    if (req.fn === 'auth' || req.fn === 'set-pin') return JSON.stringify({ok: true});
     var ss = SpreadsheetApp.openById(maxfitSid_());
     if (req.fn === 'read') return JSON.stringify({ok: true, data: readAll_(ss)});
     if (req.fn === 'write') return JSON.stringify(write_(ss, req.payload || {}));
@@ -212,12 +198,21 @@ function readAll_(ss) {
     if (!history[iso]) history[iso] = [];
     history[iso].push([r[1], r[2], r[3], r[4], r[5], r[6]]);
   });
+  // v3.5: тексты тренировок ПО ДАТАМ (workout_date → текст из outbox) —
+  // «назначенные упражнения» в раскрытом дне Календаря
+  var workoutTexts = {};
+  outbox.forEach(function (r) {
+    if (r[1] === 'workout') {
+      var wd = String(r[3] || '');
+      if (wd && !workoutTexts[wd]) workoutTexts[wd] = r[4] || '';
+    }
+  });
   return {
     today: today,
     state: state,
     goals: sheetRows_(ss, 'цели', 7).filter(function (r) { return /^\d+$/.test(String(r[0])); }),
     plan: sheetRows_(ss, 'current_plan', 6).slice(-14),
-    weekly: sheetRows_(ss, 'weekly_summary', 6).slice(-8),
+    weekly: sheetRows_(ss, 'weekly_summary', 6), // полный — для Архива
     weight: sheetRows_(ss, 'body_weight', 3).slice(-20),
     workoutDays: workouts.map(function (r) { return r[0]; })
       .filter(function (d, idx, a) { return a.indexOf(d) === idx; }).slice(-60),
@@ -227,6 +222,7 @@ function readAll_(ss) {
     gym: sheetRows_(ss, 'gym_inventory', 6).slice(-10),
     food: sheetRows_(ss, 'food_log', 10).slice(-40),
     history: history,
+    workoutTexts: workoutTexts,
     todayText: todayText,
     tomorrowText: tomorrowText
   };
