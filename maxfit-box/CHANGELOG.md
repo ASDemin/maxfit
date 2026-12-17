@@ -3,6 +3,15 @@
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии —
 даты. Обновляйте файлы коробки из `appsscript/` при мажорных версиях.
 
+## [2026-12-17] — GitHub-привязка в онбординге, README Mini App
+
+- MaxFitSetup.md: подшаг 3.7 — GitHub-аккаунт и fine-grained PAT для
+  фронта (агент сам создаёт репо, включает Pages и размещает index.html,
+  вызов из бота — Menu Button); вопрос про GitHub добавлен в интервью
+  (шаг 1.6); исправлен тройной дубль заголовка «Что нельзя».
+- README maxfit-app: «MaxFit — фронт Telegram Mini App» — зачем репозиторий,
+  проблема плашки Apps Script, отсылка на коробку maxfit.
+
 ## [2026-12-15] — v3.5: Mini App v3 (дизайн по скиллам, Питание, PIN через бота)
 
 ### Дизайн (по мобильным дизайн-скиллам + токены TelegramUI 2.1.13)
