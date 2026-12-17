@@ -242,9 +242,36 @@ function write_(ss, p) {
   if (p.kind === 'venue_save') return writeVenue_(ss, p);
   if (p.kind === 'venue_delete') return deleteVenue_(ss, p.name || '');
   if (p.kind === 'rotation') return writeRotation_(ss, p);
+  if (p.kind === 'day_status') return writeDayStatus_(ss, p);
   if (p.kind === 'meal') return writeMeal_(ss, p);
   if (p.kind === 'meal_delete') return deleteMeal_(ss, p.id || '');
   return {ok: false, reason: 'UNKNOWN_KIND: ' + p.kind};
+}
+
+/** Смена статуса упражнения из раскрытого дня в Календаре:
+ *  находит в workouts строку (date, exercise) и переключает reps-поле,
+ *  где агент хранит «сделано»/«не выполнил». */
+function writeDayStatus_(ss, p) {
+  var sh = ss.getSheetByName('workouts');
+  if (!sh) return {ok: false, reason: 'нет листа workouts'};
+  var date = String(p.date || '').slice(0, 10);
+  var ex = String(p.exercise || '').trim();
+  var status = String(p.status || '').trim();
+  if (!date || !ex || ['сделано', 'не выполнил'].indexOf(status) === -1) {
+    return {ok: false, reason: 'BAD_ARGS: нужны date, exercise, status (сделано|не выполнил)'};
+  }
+  var last = sh.getLastRow();
+  for (var i = last; i >= 2; i--) {
+    var rd = String(sh.getRange(i, 1).getDisplayValue()).slice(0, 10);
+    if (rd < date) break;            // лист отсортирован по дате вверх
+    if (rd !== date) continue;
+    var rex = String(sh.getRange(i, 4).getDisplayValue()).trim();
+    if (rex === ex) {
+      sh.getRange(i, 6).setValue(status);  // колонка reps хранит статус
+      return {ok: true, row: i, status: status};
+    }
+  }
+  return {ok: false, reason: 'NOT_FOUND: ' + date + ' / ' + ex};
 }
 
 /** Запись о приёме пищи: агрессивных оценок не делаем — агент вечером
