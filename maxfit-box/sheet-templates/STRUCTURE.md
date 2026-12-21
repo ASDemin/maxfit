@@ -24,6 +24,12 @@
   F:kcal_est, G:kcal_range, H:protein_g, I:fat_g, J:carb_g, K:confidence,
   L:photo_sha, M:note): создаётся движком автоматически
 
+- **trend_research** (A:added_at, B:method, C:description, D:source_url,
+  E:source_title, F:checked, G:evidence, H:status, I:goal_fit, J:applied_at,
+  K:applied_in, L:review_note): методы от аналитика трендов (субботний
+  цикл). Статусы candidate/verified/rejected/implemented/retired; лист
+  создаёт движок автоматически
+
 ## История
 
 - **workouts** (A:date, B:gym, C:muscle_group, D:exercise, E:sets, F:reps,
