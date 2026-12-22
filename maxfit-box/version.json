@@ -1,6 +1,6 @@
 {
-  "box_version": "3.11",
-  "date": "2026-12-21",
+  "box_version": "3.12",
+  "date": "2026-12-22",
   "check_url": "https://raw.githubusercontent.com/ASDemin/maxfit/main/maxfit-box/version.json",
   "note": "Сверяй box_version с check_url при запуске цикла; новая версия — напомни пользователю «обновись»"
 }
