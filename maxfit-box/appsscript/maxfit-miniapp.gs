@@ -83,6 +83,13 @@ function installMaxFitMiniApp() {
     g.setFrozenRows(1);
     created.push('gym_inventory');
   }
+  if (!ss.getSheetByName('meal_plan')) { // v3.12: план питания (агент пишет вечером)
+    var m = ss.insertSheet('meal_plan');
+    m.getRange(1, 1, 1, 5).setValues([[
+      'date', 'meal', 'text', 'products', 'checked']]);
+    m.setFrozenRows(1);
+    created.push('meal_plan');
+  }
   var props = PropertiesService.getScriptProperties();
   var pin = props.getProperty('MAXFIT_MINIAPP_PIN');
   var stage = props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial';
@@ -93,7 +100,7 @@ function installMaxFitMiniApp() {
     props.setProperty('MAXFIT_MINIAPP_PIN_STAGE', 'initial');
     stage = 'initial';
   }
-  upsertStatus_(ss, 'miniapp_version', 'box-v3.5');
+  upsertStatus_(ss, 'miniapp_version', 'box-v3.12');
   upsertStatus_(ss, 'miniapp_installed_at',
     Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd HH:mm'));
   if (stage === 'custom') {
@@ -149,24 +156,10 @@ function maxfitMiniAppApi(reqJson) {
     var props = PropertiesService.getScriptProperties();
     var pin = String(props.getProperty('MAXFIT_MINIAPP_PIN') || '');
     var stage = String(props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial');
-    if (!pin) return JSON.stringify({ok: false, reason: 'PIN_NOT_INSTALLED: запусти installMaxFitMiniApp'});
-    if (req.fn === 'auth') {
-      if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
-      if (stage === 'initial') return JSON.stringify({ok: false, reason: 'MUST_CHANGE_PIN', change: true});
-      return JSON.stringify({ok: true});
-    }
-    if (req.fn === 'set-pin') {
-      if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
-      var np = String(req.newPin || '').replace(/\D/g, '');
-      if (np.length !== MAXFIT_MINIAPP.pinLength) {
-        return JSON.stringify({ok: false, reason: 'PIN_MUST_BE_4_DIGITS'});
-      }
-      if (np === pin) return JSON.stringify({ok: false, reason: 'Новый PIN совпадает со стартовым'});
-      props.setProperty('MAXFIT_MINIAPP_PIN', np);
-      props.setProperty('MAXFIT_MINIAPP_PIN_STAGE', 'custom');
-      return JSON.stringify({ok: true});
-    }
-    if (String(req.pin || '') !== pin) return JSON.stringify({ok: false, reason: 'BAD_PIN'});
+    // v3.5: PIN-гейт снят владельцем — вход без пароля (fn=auth/set-pin
+    // оставлены для старых клиентов, всегда ok). PIN остаётся в props,
+    // чтобы старые версии приложения не падали.
+    if (req.fn === 'auth' || req.fn === 'set-pin') return JSON.stringify({ok: true});
     var ss = SpreadsheetApp.openById(maxfitSid_());
     if (req.fn === 'read') return JSON.stringify({ok: true, data: readAll_(ss)});
     if (req.fn === 'write') return JSON.stringify(write_(ss, req.payload || {}));
@@ -179,7 +172,16 @@ function maxfitMiniAppApi(reqJson) {
 /* ---------------- чтение ---------------- */
 
 function cell_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, MAXFIT_MINIAPP.tz, 'yyyy-MM-dd');
+  // v3.12: «12:30» в ячейке Sheets приходит как Date 1899-12-30T12:30 —
+  // это ВРЕМЯ, не дата: отдаём 'HH:mm' строкой, чтобы не печатать «30.12.1899»
+  if (v instanceof Date) {
+    var hm = Utilities.formatDate(v, MAXFIT_MINIAPP.tz, 'HH:mm');
+    var dpart = Utilities.formatDate(v, MAXFIT_MINIAPP.tz, 'yyyy-MM-dd');
+    if (dpart === '1899-12-30' || hm === '00:00') {
+      return dpart === '1899-12-30' ? hm : dpart;
+    }
+    return dpart;
+  }
   return v === null || v === undefined ? '' : v;
 }
 
@@ -201,16 +203,32 @@ function readAll_(ss) {
   var todayText = '', tomorrowText = '';
   for (var i = outbox.length - 1; i >= 0; i--) {
     var d = String(outbox[i][3]);
-    if (!todayText && d >= today && outbox[i][1] === 'workout') todayText = outbox[i][4];
+    if (!todayText && d === today && outbox[i][1] === 'workout') todayText = outbox[i][4];
     if (!tomorrowText && d > today && outbox[i][1] === 'workout') tomorrowText = outbox[i][4];
   }
   var workouts = sheetRows_(ss, 'workouts', 3);
+  // history: iso → [{gym, group, exercise, sets, reps, weight}] для «открыть день»
+  var history = {};
+  workouts.forEach(function (r) {
+    var iso = String(r[0]).slice(0, 10);
+    if (!history[iso]) history[iso] = [];
+    history[iso].push([r[1], r[2], r[3], r[4], r[5], r[6]]);
+  });
+  // v3.5: тексты тренировок ПО ДАТАМ (workout_date → текст из outbox) —
+  // «назначенные упражнения» в раскрытом дне Календаря
+  var workoutTexts = {};
+  outbox.forEach(function (r) {
+    if (r[1] === 'workout') {
+      var wd = String(r[3] || '');
+      if (wd && !workoutTexts[wd]) workoutTexts[wd] = r[4] || '';
+    }
+  });
   return {
     today: today,
     state: state,
     goals: sheetRows_(ss, 'цели', 7).filter(function (r) { return /^\d+$/.test(String(r[0])); }),
     plan: sheetRows_(ss, 'current_plan', 6).slice(-14),
-    weekly: sheetRows_(ss, 'weekly_summary', 6).slice(-8),
+    weekly: sheetRows_(ss, 'weekly_summary', 6), // полный — для Архива
     weight: sheetRows_(ss, 'body_weight', 3).slice(-20),
     workoutDays: workouts.map(function (r) { return r[0]; })
       .filter(function (d, idx, a) { return a.indexOf(d) === idx; }).slice(-60),
@@ -219,6 +237,9 @@ function readAll_(ss) {
     venues: sheetRows_(ss, 'venues', 5),
     gym: sheetRows_(ss, 'gym_inventory', 6).slice(-10),
     food: sheetRows_(ss, 'food_log', 10).slice(-40),
+    mealPlan: sheetRows_(ss, 'meal_plan', 5),
+    history: history,
+    workoutTexts: workoutTexts,
     todayText: todayText,
     tomorrowText: tomorrowText
   };
@@ -234,9 +255,37 @@ function write_(ss, p) {
   if (p.kind === 'venue_save') return writeVenue_(ss, p);
   if (p.kind === 'venue_delete') return deleteVenue_(ss, p.name || '');
   if (p.kind === 'rotation') return writeRotation_(ss, p);
+  if (p.kind === 'day_status') return writeDayStatus_(ss, p);
   if (p.kind === 'meal') return writeMeal_(ss, p);
   if (p.kind === 'meal_delete') return deleteMeal_(ss, p.id || '');
+  if (p.kind === 'meal_check') return writeMealCheck_(ss, p);
   return {ok: false, reason: 'UNKNOWN_KIND: ' + p.kind};
+}
+
+/** Смена статуса упражнения из раскрытого дня в Календаре:
+ *  находит в workouts строку (date, exercise) и переключает reps-поле,
+ *  где агент хранит «сделано»/«не выполнил». */
+function writeDayStatus_(ss, p) {
+  var sh = ss.getSheetByName('workouts');
+  if (!sh) return {ok: false, reason: 'нет листа workouts'};
+  var date = String(p.date || '').slice(0, 10);
+  var ex = String(p.exercise || '').trim();
+  var status = String(p.status || '').trim();
+  if (!date || !ex || ['сделано', 'не выполнил'].indexOf(status) === -1) {
+    return {ok: false, reason: 'BAD_ARGS: нужны date, exercise, status (сделано|не выполнил)'};
+  }
+  var last = sh.getLastRow();
+  for (var i = last; i >= 2; i--) {
+    var rd = String(sh.getRange(i, 1).getDisplayValue()).slice(0, 10);
+    if (rd < date) break;            // лист отсортирован по дате вверх
+    if (rd !== date) continue;
+    var rex = String(sh.getRange(i, 4).getDisplayValue()).trim();
+    if (rex === ex) {
+      sh.getRange(i, 6).setValue(status);  // колонка reps хранит статус
+      return {ok: true, row: i, status: status};
+    }
+  }
+  return {ok: false, reason: 'NOT_FOUND: ' + date + ' / ' + ex};
 }
 
 /** Запись о приёме пищи: агрессивных оценок не делаем — агент вечером
@@ -259,8 +308,20 @@ function writeMeal_(ss, p) {
     }
   }
   var now = Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'HH:mm');
-  var row = [Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd'),
-    now, 'miniapp-' + Date.now(), String(p.dish || '').trim(), p.portion_g || '',
+  var day = Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd');
+  var dish = String(p.dish || '').trim();
+  // v3.12: дедуп — двойной тап/ретрай не плодит строки (те же день+блюдо за 3 мин)
+  var vals = sh.getDataRange().getValues();
+  for (var i = Math.max(1, vals.length - 25); i < vals.length; i++) {
+    var d0 = vals[i][0], dd = (d0 instanceof Date) ? Utilities.formatDate(d0, MAXFIT_MINIAPP.tz, 'yyyy-MM-dd') : String(d0);
+    if (dd === day && String(vals[i][3] || '').trim() === dish) {
+      var t0 = vals[i][1], tt = (t0 instanceof Date) ? Utilities.formatDate(t0, MAXFIT_MINIAPP.tz, 'HH:mm') : String(t0);
+      var mins = (Number(now.slice(0, 2)) * 60 + Number(now.slice(3))) -
+                 (Number(tt.slice(0, 2)) * 60 + Number(tt.slice(3)));
+      if (mins >= 0 && mins <= 3) return {ok: true, deduped: true};
+    }
+  }
+  var row = [day, now, 'miniapp-' + Date.now(), dish, p.portion_g || '',
     p.kcal || '', p.kcal_range || '', p.protein_g || '', p.fat_g || '', p.carb_g || ''];
   sh.appendRow(row);
   if (url) { // фото — в msg_log на распознавание агентом (как сообщения пользователя)
@@ -270,6 +331,28 @@ function writeMeal_(ss, p) {
       '', '', 'из Mini App', url]);
   }
   return {ok: true};
+}
+
+// v3.12: чек продуктов из плана — строка products вида «[x] молоко\n[ ] хлеб»
+function writeMealCheck_(ss, p) {
+  var sh = ss.getSheetByName('meal_plan');
+  if (!sh) return {ok: false, reason: 'нет листа meal_plan'};
+  var date = String(p.date || '').slice(0, 10);
+  var vals = sh.getDataRange().getValues();
+  for (var i = vals.length - 1; i >= 1; i--) {
+    var d0 = vals[i][0], dd = (d0 instanceof Date) ? Utilities.formatDate(d0, MAXFIT_MINIAPP.tz, 'yyyy-MM-dd') : String(d0);
+    if (dd === date && String(vals[i][3] || '').trim()) {
+      var items = String(vals[i][3]).split('\n').map(function (x) { return x.trim(); });
+      var idx = Number(p.item_index || 0);
+      if (idx >= 0 && idx < items.length) {
+        var cur = /^\[x\]/i.test(items[idx]);
+        items[idx] = (p.checked ? '[x] ' : '[ ] ') + items[idx].replace(/^\[[x ]\]\s*/i, '');
+        sh.getRange(i + 1, 4).setValue(items.join('\n'));
+      }
+      return {ok: true};
+    }
+  }
+  return {ok: false, reason: 'план на дату не найден'};
 }
 
 function deleteMeal_(ss, id) {
