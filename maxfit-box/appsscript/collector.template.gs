@@ -1,21 +1,21 @@
 /**
- * MaxFitCollector v3.1 — ШАБЛОН для свежей установки (тиражируемая коробка).
+ * MaxFitCollector v3.1 - ШАБЛОН для свежей установки (тиражируемая коробка).
  *
  * Как использовать (см. QUICKSTART.md шаг 3):
  * 1. Скопируйте весь этот файл в файл MaxFitCollector проекта Apps Script.
  * 2. Заполните блок MAXFIT_CONFIG ниже: botId (цифры до двоеточия в токене
  *    бота), chatId (ваш id из getUpdates), spreadsheetId (ID книги из URL).
  * 3. Script Properties → MAXFIT_TELEGRAM_TOKEN = токен бота (НЕ в коде!).
- * 4. Запустите один раз installMaxFitCollector — он создаст листы/триггер.
+ * 4. Запустите один раз installMaxFitCollector - он создаст листы/триггер.
  *
  * Что внутри v3.1 (против v3): (а) getFile-запросы выполняются собственным
- * хелпером maxfitGetFile_ — не зависит от чужих белых списков методов, из-за
+ * хелпером maxfitGetFile_ - не зависит от чужих белых списков методов, из-за
  * которых фото падали с PHOTO_GETFILE_FAILED; (б) photo_file_id пишется в
- * metadata ВСЕГДА, даже при сбое сохранения — провалившееся фото можно
- * повторить; (в) maxfitRetryFailedPhotos() — ретрай сбойных фото.
+ * metadata ВСЕГДА, даже при сбое сохранения - провалившееся фото можно
+ * повторить; (в) maxfitRetryFailedPhotos() - ретрай сбойных фото.
  * Сбой сохранения фото (getFile/download/Drive) НЕ останавливает пачку:
  * строка пишется с пустым photo_url и пометкой 'photo_failed:<код>' в E.
- * Структурные ошибки (токен, чат, заголовки, readback) — fail-fast.
+ * Структурные ошибки (токен, чат, заголовки, readback) - fail-fast.
  * Совместим с outbox v1/v2: общие хелперы и Script Properties.
  */
 var MAXFIT_CONFIG = {
@@ -155,7 +155,7 @@ function maxfitPhotoFolder_(createIfMissing) {
 /**
  * Собственный getFile-хелпер v3.1. НЕ зависит от maxfitReadOnlyRequest_ из Код.gs:
  * тот имеет белый список (getMe/getWebhookInfo) и возвращает METHOD_NOT_ALLOWED
- * на getFile — фото падали с PHOTO_GETFILE_FAILED. Токен не логируется никогда.
+ * на getFile - фото падали с PHOTO_GETFILE_FAILED. Токен не логируется никогда.
  */
 function maxfitGetFile_(token, fileId) {
   var url = 'https://api.telegram.org/bot' + token + '/getFile?file_id=' +
@@ -200,7 +200,7 @@ function maxfitSavePhoto_(token, updateId, message, report) {
   }
   var info = maxfitGetFile_(token, best.file_id);
   if (info.failed) return info;
-  // ВНИМАНИЕ: URL содержит токен — никогда не логировать его.
+  // ВНИМАНИЕ: URL содержит токен - никогда не логировать его.
   var fileUrl = 'https://api.telegram.org/file/bot' + token + '/' + info.file_path;
   var blob;
   try {
@@ -588,7 +588,7 @@ function maxfitSafeError_(error) {
  * находит строки с note='photo_failed:*', достаёт photo_file_id из metadata,
  * качает и пишет ссылку в G, зачищает note. Запускать вручную после замены
  * файла: maxfitRetryFailedPhotos(). Фото без photo_file_id (сбитые v3 до
- * v3.1) неповторимы — Telegram не отдаёт их повторно, getUpdates ушёл вперёд.
+ * v3.1) неповторимы - Telegram не отдаёт их повторно, getUpdates ушёл вперёд.
  */
 function maxfitRetryFailedPhotos() {
   var report = {checked_at_utc: new Date().toISOString(),

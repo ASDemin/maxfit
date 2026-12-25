@@ -1,11 +1,11 @@
 /**
- * MaxFitOutbox v2 (daily_report) — REPLACE the ENTIRE MaxFitOutbox file with
+ * MaxFitOutbox v2 (daily_report) - REPLACE the ENTIRE MaxFitOutbox file with
  * this code. Do not replace Код.gs or MaxFitCollector (v1 or v2 both work:
  * this file only uses their MAXFIT_CONFIG, maxfitReadOnlyRequest_,
  * maxfitSheetsRequest_).
  *
  * Already installed? Just save this file. Do NOT run installMaxFitOutbox
- * again — the every-minute trigger and Script Properties stay as they are.
+ * again - the every-minute trigger and Script Properties stay as they are.
  * Fresh install (new project): run installMaxFitOutbox once.
  *
  * Delivery windows (Europe/Moscow), sender ticks every minute:

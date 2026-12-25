@@ -1,10 +1,10 @@
 /**
- * MaxFitMiniApp.gs v3.2 — сервер Telegram Mini App (коробка v3.15).
+ * MaxFitMiniApp.gs v3.2 - сервер Telegram Mini App (коробка v3.15).
  * Наследует v3.1 (код первого входа ботом, смена PIN) + патчи живой версии:
- * - v3.15: fn=avatar — фото профиля атлета из Telegram;
- * - v3.16: kind=meal_rate — отзыв 👍/👎 + комментарий по блюду (meal_plan F,G),
+ * - v3.15: fn=avatar - фото профиля атлета из Telegram;
+ * - v3.16: kind=meal_rate - отзыв 👍/👎 + комментарий по блюду (meal_plan F,G),
  *          mealPlan читается с 7 колонками;
- * - v3.20: КРИТИЧЕСКИЙ ФИКС — workouts читается с 7 колонками (имена
+ * - v3.20: КРИТИЧЕСКИЙ ФИКС - workouts читается с 7 колонками (имена
  *          упражнений доезжали до клиента пустыми → «всё красное»);
  *          7 колонок и у meal_plan (rating/feedback).
  * Деплой: заменить ЦЕЛИКОМ код файла в Apps Script → Сохранить →
@@ -88,18 +88,18 @@ function installMaxFitMiniApp() {
     Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd HH:mm'));
   if (stage === 'custom') {
     return {ok: true, created: created,
-      note: 'PIN уже сменён — код не нужен, входи со своим PINом.'};
+      note: 'PIN уже сменён - код не нужен, входи со своим PINом.'};
   }
-  // ПРЯМАЯ отправка кода ботом (токен и chat_id — в этом же проекте Apps Script)
+  // ПРЯМАЯ отправка кода ботом (токен и chat_id - в этом же проекте Apps Script)
   var sent = sendPinDirect_(pin);
   return {ok: sent.ok, created: created,
-    note: sent.ok ? 'Код первого входа отправлен ботом в Telegram — проверь сообщения.'
+    note: sent.ok ? 'Код первого входа отправлен ботом в Telegram - проверь сообщения.'
       : 'Не отправилось: ' + sent.reason};
 }
 
 /** Прямая отправка кода ботом: sendMessage через токен отправителя.
  *  Не через telegram_outbox: отправитель признаёт только workout/daily_report/
- *  weekly_summary и шлёт в окна 09:00/22:30 — код нужен сразу. */
+ *  weekly_summary и шлёт в окна 09:00/22:30 - код нужен сразу. */
 function sendPinDirect_(pin) {
   try {
     var token = (PropertiesService.getScriptProperties()
@@ -109,7 +109,7 @@ function sendPinDirect_(pin) {
     try { chatId = MAXFIT_CONFIG.chatId; } catch (e) { chatId = ''; }
     if (!chatId) return {ok: false, reason: 'нет MAXFIT_CONFIG.chatId (конфиг коллектора)'};
     var text = 'MaxFit\n🔐 Mini App: код первого входа ' + pin +
-      '\nСкопируй его и открой Mini App (меню бота) — приложение попросит сменить код на твой собственный (4 цифры). Код одноразовый: после смены это сообщение можно удалить.';
+      '\nСкопируй его и открой Mini App (меню бота) - приложение попросит сменить код на твой собственный (4 цифры). Код одноразовый: после смены это сообщение можно удалить.';
     var resp = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       payload: JSON.stringify({chat_id: chatId, text: text,
@@ -139,7 +139,7 @@ function maxfitMiniAppApi(reqJson) {
     var props = PropertiesService.getScriptProperties();
     var pin = String(props.getProperty('MAXFIT_MINIAPP_PIN') || '');
     var stage = String(props.getProperty('MAXFIT_MINIAPP_PIN_STAGE') || 'initial');
-    // v3.5: PIN-гейт снят владельцем — вход без пароля (fn=auth/set-pin
+    // v3.5: PIN-гейт снят владельцем - вход без пароля (fn=auth/set-pin
     // оставлены для старых клиентов, всегда ok). PIN остаётся в props,
     // чтобы старые версии приложения не падали.
     if (req.fn === 'auth' || req.fn === 'set-pin') return JSON.stringify({ok: true});
@@ -156,7 +156,7 @@ function maxfitMiniAppApi(reqJson) {
 /* ---------------- чтение ---------------- */
 
 function cell_(v) {
-  // v3.12: «12:30» в ячейке Sheets приходит как Date 1899-12-30T12:30 —
+  // v3.12: «12:30» в ячейке Sheets приходит как Date 1899-12-30T12:30 -
   // это ВРЕМЯ, не дата: отдаём 'HH:mm' строкой, чтобы не печатать «30.12.1899»
   if (v instanceof Date) {
     var hm = Utilities.formatDate(v, MAXFIT_MINIAPP.tz, 'HH:mm');
@@ -190,8 +190,8 @@ function readAll_(ss) {
     if (!todayText && d === today && outbox[i][1] === 'workout') todayText = outbox[i][4];
     if (!tomorrowText && d > today && outbox[i][1] === 'workout') tomorrowText = outbox[i][4];
   }
-  // v3.20: 7 колонок — имя упражнения/сеты/повторы/вес нужны истории дня
-  // (3 колонки = [зал, группа, null×4] — корень «всё красное» в v3.19)
+  // v3.20: 7 колонок - имя упражнения/сеты/повторы/вес нужны истории дня
+  // (3 колонки = [зал, группа, null×4] - корень «всё красное» в v3.19)
   var workouts = sheetRows_(ss, 'workouts', 7);
   // history: iso → [{gym, group, exercise, sets, reps, weight}] для «открыть день»
   var history = {};
@@ -200,7 +200,7 @@ function readAll_(ss) {
     if (!history[iso]) history[iso] = [];
     history[iso].push([r[1], r[2], r[3], r[4], r[5], r[6]]);
   });
-  // v3.5: тексты тренировок ПО ДАТАМ (workout_date → текст из outbox) —
+  // v3.5: тексты тренировок ПО ДАТАМ (workout_date → текст из outbox) -
   // «назначенные упражнения» в раскрытом дне Календаря
   var workoutTexts = {};
   outbox.forEach(function (r) {
@@ -214,7 +214,7 @@ function readAll_(ss) {
     state: state,
     goals: sheetRows_(ss, 'цели', 7).filter(function (r) { return /^\d+$/.test(String(r[0])); }),
     plan: sheetRows_(ss, 'current_plan', 6).slice(-14),
-    weekly: sheetRows_(ss, 'weekly_summary', 6), // полный — для Архива
+    weekly: sheetRows_(ss, 'weekly_summary', 6), // полный - для Архива
     weight: sheetRows_(ss, 'body_weight', 3).slice(-20),
     workoutDays: workouts.map(function (r) { return r[0]; })
       .filter(function (d, idx, a) { return a.indexOf(d) === idx; }).slice(-60),
@@ -275,7 +275,7 @@ function writeDayStatus_(ss, p) {
   return {ok: false, reason: 'NOT_FOUND: ' + date + ' / ' + ex};
 }
 
-/** Запись о приёме пищи: агрессивных оценок не делаем — агент вечером
+/** Запись о приёме пищи: агрессивных оценок не делаем - агент вечером
  *  распознает фото (если есть) и уточнит kcal/белок в food_log. */
 function writeMeal_(ss, p) {
   var sh = ss.getSheetByName('food_log');
@@ -297,7 +297,7 @@ function writeMeal_(ss, p) {
   var now = Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'HH:mm');
   var day = Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd');
   var dish = String(p.dish || '').trim();
-  // v3.12: дедуп — двойной тап/ретрай не плодит строки (те же день+блюдо за 3 мин)
+  // v3.12: дедуп - двойной тап/ретрай не плодит строки (те же день+блюдо за 3 мин)
   var vals = sh.getDataRange().getValues();
   for (var i = Math.max(1, vals.length - 25); i < vals.length; i++) {
     var d0 = vals[i][0], dd = (d0 instanceof Date) ? Utilities.formatDate(d0, MAXFIT_MINIAPP.tz, 'yyyy-MM-dd') : String(d0);
@@ -311,7 +311,7 @@ function writeMeal_(ss, p) {
   var row = [day, now, 'miniapp-' + Date.now(), dish, p.portion_g || '',
     p.kcal || '', p.kcal_range || '', p.protein_g || '', p.fat_g || '', p.carb_g || ''];
   sh.appendRow(row);
-  if (url) { // фото — в msg_log на распознавание агентом (как сообщения пользователя)
+  if (url) { // фото - в msg_log на распознавание агентом (как сообщения пользователя)
     var ml = ss.getSheetByName('msg_log');
     if (ml) ml.appendRow([Utilities.formatDate(new Date(), MAXFIT_MINIAPP.tz, 'yyyy-MM-dd HH:mm'),
       'miniapp-' + Date.now(), 'Фото еды: ' + (p.dish || 'блюдо') + ' (оценки в food_log уточни)',
@@ -320,7 +320,7 @@ function writeMeal_(ss, p) {
   return {ok: true};
 }
 
-// v3.12: чек продуктов из плана — строка products вида «[x] молоко\n[ ] хлеб»
+// v3.12: чек продуктов из плана - строка products вида «[x] молоко\n[ ] хлеб»
 function writeMealCheck_(ss, p) {
   var sh = ss.getSheetByName('meal_plan');
   if (!sh) return {ok: false, reason: 'нет листа meal_plan'};
@@ -342,7 +342,7 @@ function writeMealCheck_(ss, p) {
   return {ok: false, reason: 'план на дату не найден'};
 }
 
-// v3.16: отзыв по блюду плана — 👍/👎 + комментарий в meal_plan (F, G)
+// v3.16: отзыв по блюду плана - 👍/👎 + комментарий в meal_plan (F, G)
 function writeMealRate_(ss, p) {
   var sh = ss.getSheetByName('meal_plan');
   if (!sh) return {ok: false, reason: 'нет листа meal_plan'};

@@ -1,7 +1,7 @@
 # Структура Google-книги MaxFit Box
 
 Создай новую Google-книгу с листами и заголовками ниже (строка 1 каждого
-листа = заголовки). Порядок листов не важен. Примеры заполнения — в
+листа = заголовки). Порядок листов не важен. Примеры заполнения - в
 квадратных скобках; копировать примеры не обязательно.
 
 ## Оперативные листы
@@ -33,14 +33,14 @@
 - **recipe_ideas** (A:added_at, B:meal, C:name, D:text, E:ingredients,
   F:kcal, G:protein, H:source_url, I:source_name, J:used_dates): пул модных
   ПП-рецептов (кесадильи, боулы, авокадо-тосты…) от аналитика трендов.
-  meal = breakfast (приоритет) / dinner / lunch; text — готовая строка для
+  meal = breakfast (приоритет) / dinner / lunch; text - готовая строка для
   meal_plan с граммами и «(~N ккал, Б Nг)»; used_dates заполняет вечерний
   цикл при включении в меню (минимум 2 блюда в неделю). Лист создаёт
   движок автоматически
 - **meal_plan** (A:date, B:meal, C:text, D:products, E:checked, F:rating,
-  G:feedback): меню на послезавтра (D+2) пишет вечерний цикл; products —
-  чек-лист покупок «[ ] продукт N г»; rating/feedback — 👍/👎 из Mini App.
-  meal = breakfast/lunch/dinner/soup (суп — на субботу)
+  G:feedback): меню на послезавтра (D+2) пишет вечерний цикл; products -
+  чек-лист покупок «[ ] продукт N г»; rating/feedback - 👍/👎 из Mini App.
+  meal = breakfast/lunch/dinner/soup (суп - на субботу)
 
 ## История
 
@@ -57,8 +57,8 @@
 - **gym_inventory** (A:added_at, B:gym, C:note, D:status, E:photo_url,
   F:analysis_note): фото оснащения зала из Mini App; status new → analyzed
   (агент распознал и внёс в exercise_index) / failed (причина в
-  analysis_note). Лист создаёт installMaxFitMiniApp — руками не создавайте
-- **telegram_outbox**: kind может быть `workout`, `daily_report`, `weekly_summary`, `miniapp_pin` (код первого входа Mini App; окно отправки — как у workout)
+  analysis_note). Лист создаёт installMaxFitMiniApp - руками не создавайте
+- **telegram_outbox**: kind может быть `workout`, `daily_report`, `weekly_summary`, `miniapp_pin` (код первого входа Mini App; окно отправки - как у workout)
 - **venues** (A:name, B:type, C:note, D:photo_url, E:updated): площадки
   занятий пользователя (дом / офис / клуб…). Несколько, по желанию;
   корректируются в Mini App, хранятся до удаления. Лист создаёт
@@ -67,12 +67,12 @@
 ## Машина Apps Script (создают установщики, руками не трогать)
 
 - **msg_log** (A:datetime_msk, B:update_id, C:text, D:reply_to, E:processed_by,
-  F:note, G:photo_url) — создаёт installMaxFitCollector
+  F:note, G:photo_url) - создаёт installMaxFitCollector
 - **telegram_outbox** (A:job_key, B:kind, C:scheduled_at_msk, D:workout_date,
   E:text, F:status, G:telegram_message_id, H:sent_at_utc, I:error_code,
-  J:attempt_id, K:sending_started_at_utc, L:actual_bot_id) — создаёт
+  J:attempt_id, K:sending_started_at_utc, L:actual_bot_id) - создаёт
   installMaxFitOutbox
-- **credits_log** (A:timestamp_msk, B:event, C:est_credits) — журнал запусков
-- **_maxfit_status**, **_maxfit_outbox_status** (A:key, B:value) — статус
+- **credits_log** (A:timestamp_msk, B:event, C:est_credits) - журнал запусков
+- **_maxfit_status**, **_maxfit_outbox_status** (A:key, B:value) - статус
   машин
-- **README_архитектура** (A:section, B:text) — заметки о книге
+- **README_архитектура** (A:section, B:text) - заметки о книге

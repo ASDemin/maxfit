@@ -8,8 +8,8 @@
 <style>
   /* ============ Токены: Telegram themeParams + fallback TelegramUI 2.1.13 ============
    * Тема не хардкодится: JS инжектит --tg-theme-* из Telegram.WebApp.themeParams,
-   * fallback — значения TelegramUI (light/dark). 60/30/10: фон/карточки/акцент.
-   * Иерархия текста — вес+размер+hint, типографическая шкала iOS (34/28/20/17/15/13). */
+   * fallback - значения TelegramUI (light/dark). 60/30/10: фон/карточки/акцент.
+   * Иерархия текста - вес+размер+hint, типографическая шкала iOS (34/28/20/17/15/13). */
   :root {
     --bg: var(--tg-theme-secondary-bg-color, #efeff4);
     --screen: var(--tg-theme-bg-color, #ffffff);
@@ -114,7 +114,7 @@
   .ex-name { flex: 1; min-width: 0; }
   .ex-name .t { font-size: 17px; line-height: 22px; font-weight: 600; }
   .ex-name .s { font-size: 15px; color: var(--hint); line-height: 20px;
-    margin-top: 3px; display: block; } /* v3.6: повторы — отдельной строкой, не сливаются */
+    margin-top: 3px; display: block; } /* v3.6: повторы - отдельной строкой, не сливаются */
   .badge-new { display:inline-block; margin-left:8px; padding:2px 8px; border-radius:10px;
     background:rgba(255,152,0,.18); color:#ffb74d; font-size:12px; font-weight:600; white-space:nowrap; }
   .ex.new-ex { border-color:rgba(255,152,0,.55); }
@@ -145,8 +145,8 @@
   .chip.now { background: var(--secondary-fill); color: var(--link); }
   .chip.miss { background: rgba(229,57,53,.12); color: var(--danger); }
 
-  /* v3.21: плашка-прогресс дня — заливка зелёным слева-направо по % выполнения;
-   * буквы над зелёным — белые, над незалитым — серые (gradient + background-clip:text) */
+  /* v3.21: плашка-прогресс дня - заливка зелёным слева-направо по % выполнения;
+   * буквы над зелёным - белые, над незалитым - серые (gradient + background-clip:text) */
   .pchip { position: relative; display: inline-block; overflow: hidden;
     border-radius: var(--r-chip); border: 1px solid rgba(49,209,88,.5);
     background: var(--card); white-space: nowrap; }
@@ -156,10 +156,10 @@
     background-image: linear-gradient(90deg, #fff var(--p, 0%), var(--hint) var(--p, 0%));
     -webkit-background-clip: text; background-clip: text; color: transparent; }
   @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
-    .pchip b { color: var(--hint); background-image: none; } /* старый WebView — просто серые буквы */
+    .pchip b { color: var(--hint); background-image: none; } /* старый WebView - просто серые буквы */
   }
 
-  /* v3.21: чек-лист покупок — чекбокс фикс. размера, текст переносится
+  /* v3.21: чек-лист покупок - чекбокс фикс. размера, текст переносится
    * (было: чекбокс распирал строку на всю ширину, текст уезжал вправо) */
   .buy-row { display: flex; align-items: flex-start; gap: 10px;
     padding: 8px 10px; margin: 0 0 4px; border-radius: 8px;
@@ -177,7 +177,7 @@
     font-size: 15px; font-weight: 600; cursor: pointer; }
   .seg button.on { background: var(--card); color: var(--text); }
 
-  /* v3.20: блюдо плана — раскрывающаяся карточка */
+  /* v3.20: блюдо плана - раскрывающаяся карточка */
   .meal { border-top: 1px solid var(--divider); }
   .meal-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px;
     cursor: pointer; min-height: 56px; }
@@ -223,33 +223,33 @@
   .cal .d.e { background: none; visibility: hidden; } /* паддинг до Пн в месячной секции */
   .day-detail { padding: 10px 16px 4px; border-top: 1px solid var(--outline); margin-top: 6px; }
   .day-detail .drow { display: flex; gap: 8px; padding: 4px 6px; margin: 0 -6px; border-radius: 8px; font-size: 13px; align-items: baseline; }
-  .day-detail .drow.done { background: #e6f4ea; }  /* v3.13: выполнено — зелёный фончик */
+  .day-detail .drow.done { background: #e6f4ea; }  /* v3.13: выполнено - зелёный фончик */
   .day-detail .drow.done .dv { color: #1e7e34; font-weight: 600; }
   .day-detail .drow.fail { background: #fdecea; }
   .day-detail .drow.fail .dv { color: #c0392b; font-weight: 600; }
   .day-detail .drow .dn { flex: 1; color: var(--text); }
   .day-detail .drow .dv { color: var(--hint); font-variant-numeric: tabular-nums; text-align: right; }
-  .cal .d.w { background: var(--ok); color: #fff; box-shadow: none; }   /* залито зелёным — буквы белые */
+  .cal .d.w { background: var(--ok); color: #fff; box-shadow: none; }   /* залито зелёным - буквы белые */
   .cal .d.o { background: var(--tertiary); box-shadow: inset 0 0 0 2px var(--ok);
-    color: var(--hint); } /* v3.21: частичный день — буквы серые (не чёрные) */
+    color: var(--hint); } /* v3.21: частичный день - буквы серые (не чёрные) */
   .cal .d.g { background: var(--tertiary); box-shadow: inset 0 0 0 2px var(--hint); }
 .d.x { background: rgba(229,57,53,.22); box-shadow: inset 0 0 0 2px var(--danger); } /* активности не было */
-  /* v3.22 (просьба владельца): дни питания — БЕЗ полосы-обводки вокруг клетки;
+  /* v3.22 (просьба владельца): дни питания - БЕЗ полосы-обводки вокруг клетки;
    * зелёная заливка по прогрессу нормы (0-100% от таргета ккал), как в календаре:
-   * залитая часть — белые буквы, незалитая — серые (gradient + background-clip:text) */
+   * залитая часть - белые буквы, незалитая - серые (gradient + background-clip:text) */
   .cal .d.fo { background: linear-gradient(to right, rgba(45,164,78,.85) var(--fp, 0%), transparent var(--fp, 0%)); }
-  .cal .d.fg { background: var(--tertiary); }   /* фото еды нет — серый фон без обводки */
+  .cal .d.fg { background: var(--tertiary); }   /* фото еды нет - серый фон без обводки */
   .cal .d.fo b, .cal .d.fg b { font-weight: inherit; display: block; width: 100%;
     background-image: linear-gradient(90deg, #fff var(--fp, 0%), var(--hint) var(--fp, 0%));
     -webkit-background-clip: text; background-clip: text; color: transparent; }
   .cal .d.fg b { background-image: none; color: var(--hint); }
   @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
-    .cal .d.fo b { background-image: none; color: var(--hint); } /* старый WebView — просто серые */
+    .cal .d.fo b { background-image: none; color: var(--hint); } /* старый WebView - просто серые */
   }
   .cal .d.y { background: var(--tertiary); box-shadow: inset 0 0 0 2px #e5b800; } /* лёгкий перебор */
   .cal .d.r { background: rgba(229,57,53,.85); color: #fff; }   /* сильный перебор/пропуск */
   .cal .d.m { background: rgba(229,57,53,.85); color: #fff; }   /* пропущенный день */
-  .cal .d.t { outline: 2px solid var(--link); outline-offset: 1px; } /* сегодня — рамка синим */
+  .cal .d.t { outline: 2px solid var(--link); outline-offset: 1px; } /* сегодня - рамка синим */
   .avatar { width: 76px; height: 76px; border-radius: 50%; object-fit: cover;
     border: 3px solid var(--outline); display: inline-block; } /* v3.14: фото атлета */
   .av-emoji { display: inline-flex; align-items: center; justify-content: center;
@@ -316,11 +316,11 @@
 
 <!-- ============ Первый запуск: код из Telegram → свой PIN ============ -->
 <div id="gate" class="hidden">
-  <img class="max" src="max.jpg" alt="Макс – твой фитнес-тренер">
+  <img class="max" src="max.jpg" alt="Макс - твой фитнес-тренер">
   <h2>MaxFit</h2>
   <div class="hello">Привет!<br>Я Макс, твой персональный фитнес-тренер.<br>
   Загружаю дневник…</div>
-  <div class="cap">Тренировка ждёт – как и я</div>
+  <div class="cap">Тренировка ждёт - как и я</div>
   <div id="gate_forms" style="display:none">
     <label id="lbl0">Код из сообщения бота (4 цифры)</label>
     <input id="pin0" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
@@ -330,7 +330,7 @@
     <input id="pin2" class="pin hidden" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
     <button class="btn primary" id="gateGo" style="margin-top:14px">Продолжить</button>
     <div class="cap" style="margin-top:10px;text-align:center">Код пришёл сообщением от бота MaxFit.
-      После смены вход — по своему PINу, он сохранится на устройстве.</div>
+      После смены вход - по своему PINу, он сохранится на устройстве.</div>
   </div>
 </div>
 
@@ -353,43 +353,46 @@
 <script>
 'use strict';
 /* ================= MaxFit Mini App v3 (коробка v3.5) =================
- * Дизайн — по правилам frontend-design + mobile-app-ui-design и токенам
+ * Дизайн - по правилам frontend-design + mobile-app-ui-design и токенам
  * TelegramUI 2.1.13: тема читается из Telegram themeParams (не хардкод),
  * 8-сетка, тач ≥44px, табы внизу, Peak-End («Тренировка закрыта»),
- * empty-стейты с CTA, крупные числа — tabular-nums.
- * v3.22 (25.12, правки владельца): экран загрузки — «Привет!» /
+ * empty-стейты с CTA, крупные числа - tabular-nums.
+ * v3.23 (25.12, вечер): типографика - все длинные тире заменены на
+ * дефис в строках и комментариях (правило владельца: только короткое
+ * тире во всём, что видит пользователь); логика не менялась.
+ * v3.22 (25.12, правки владельца): экран загрузки - «Привет!» /
  * «Я Макс, твой персональный фитнес-тренер.» / «Загружаю дневник…»
- * (три строки, тире в подписи короткое); дни питания в Дневнике — без
+ * (три строки, тире в подписи короткое); дни питания в Дневнике - без
  * полосы вокруг клетки: зелёная заливка по прогрессу нормы ккал
- * (0-100% от таргета), буквы над залитым белые, над незалитым серые —
- * как в календаре тренировок; фото нет — серая клетка без обводки.
- * v3.21 (24.12, правки владельца): плашка «сделано/частично» — заливка
+ * (0-100% от таргета), буквы над залитым белые, над незалитым серые -
+ * как в календаре тренировок; фото нет - серая клетка без обводки.
+ * v3.21 (24.12, правки владельца): плашка «сделано/частично» - заливка
  * слева-направо по % (раньше снизу-вверх), буквы над зелёным белые,
- * над незалитым серые; сетка 6 недель — частичные дни тоже слева-направо
- * и буквы серые; чек-лист покупок — чекбокс 20px, текст переносится
+ * над незалитым серые; сетка 6 недель - частичные дни тоже слева-направо
+ * и буквы серые; чек-лист покупок - чекбокс 20px, текст переносится
  * (не распирает страницу на iPhone); комментарий упражнения больше
  * не пропадает при нажатии «Выполнено/Не выполнил» (saveMarks читает
- * DOM-поля до persist); тексты меню — горизонт D+2 (план на завтра
+ * DOM-поля до persist); тексты меню - горизонт D+2 (план на завтра
  * готов к вечеру позавчера, целый день на покупки).
  * v3.6: форма отчёта на «Сегодня»; легенда Прогресса убрана;
- * «сегодня/завтра» — по локальной дате; name/spec не сливаются.
+ * «сегодня/завтра» - по локальной дате; name/spec не сливаются.
  * v3.5: вход без PIN; экран загрузки с Максом; назначенные
  * упражнения в раскрытом дне + комментарий и «отправить отчёт»;
  * «Недельная приверженность» → «Архив» со всеми неделями.
- * v3.4: сетка календаря Пн..Вс; зелёный контур — норма еды, жёлтый —
- * лёгкий, красный — сильный перебор, СЕРЫЙ — активности не было;
- * в раскрытом дне — статусы упражнений и смена статуса (write в книгу).
- * v3.3: день недели — целочисленная формула (старая дробила остаток и
+ * v3.4: сетка календаря Пн..Вс; зелёный контур - норма еды, жёлтый -
+ * лёгкий, красный - сильный перебор, СЕРЫЙ - активности не было;
+ * в раскрытом дне - статусы упражнений и смена статуса (write в книгу).
+ * v3.3: день недели - целочисленная формула (старая дробила остаток и
  * съезжала на +1: «показывает пятницу»); сегодня/завтра строго по MSK;
- * клик по дню в Календаре — история дня; напоминание — вечером.
+ * клик по дню в Календаре - история дня; напоминание - вечером.
  * v3.2: календарь дат по MSK (не по зоне WebView), таб «Календарь»,
  * раскраска дней по питанию (фото/норма/перебор), вечернее напоминание.
  * Экраны: Сегодня (тренировка из outbox, отметки, отчёт), Календарь,
  * Питание (таргеты дня + история food_log + фото блюда), Прогресс,
  * Цели, Ещё (профиль, площадки, фото оснащения).
- * Сервер: maxfitMiniAppApi — first-run PIN: код приходит сообщением бота,
+ * Сервер: maxfitMiniAppApi - first-run PIN: код приходит сообщением бота,
  * при первом входе обязателен обмен на свой PIN (4 цифры), дальше автологин.
- * Хостинг: GitHub Pages (вариант Б); API-адрес — из config.json рядом
+ * Хостинг: GitHub Pages (вариант Б); API-адрес - из config.json рядом
  * с index.html или вписан в CFG.api ниже.
  */
 var CFG = { api: '' };
@@ -435,7 +438,7 @@ function dm(d) { var p = String(d).split('-'); return p.length === 3 ? p[2] + '.
 function pct(x) { return Math.round(100 * (Number(x) || 0)) + '%'; }
 function haptic() { if (TG && TG.HapticFeedback) { try { TG.HapticFeedback.impactOccurred('light'); } catch (e) {} } }
 function todayISO() {
-  // v3.5: только ЛОКАЛЬНАЯ дата устройства (UTC+3) — серверная d.today
+  // v3.5: только ЛОКАЛЬНАЯ дата устройства (UTC+3) - серверная d.today
   // однажды съехала на завтра («пятница» в четверг) и утащила за собой
   // все проверки «сегодня». Серверную дату используем лишь для данных.
   var d = new Date(Date.now() + 3 * 3600 * 1000); // MSK
@@ -469,7 +472,7 @@ function api(fn, payload, cb, extra) {
 }
 
 /* ============ boot: первый запуск или вход ============ */
-/* config.json рядом с index.html: {"api": "…/exec"} — связь GitHub Pages → Apps Script */
+/* config.json рядом с index.html: {"api": "…/exec"} - связь GitHub Pages → Apps Script */
 (function () {
   if (CFG.api || !/^https?:/.test(location.protocol)) { boot(); return; }
   fetch('config.json').then(function (r) { return r.json(); })
@@ -483,7 +486,7 @@ document.addEventListener('input', function (ev) {
 });
 
 function boot() {
-  // v3.5: PIN-гейт снят — сразу грузим; гейт остался как экран загрузки
+  // v3.5: PIN-гейт снят - сразу грузим; гейт остался как экран загрузки
   var g = document.getElementById('gate');
   g.classList.remove('hidden');
   api('read', null, function (r) {
@@ -493,7 +496,7 @@ function boot() {
         r.reason === 'PIN_NOT_INSTALLED')) {
       if (S.pin) { authThenLoad(); return; }
       document.querySelector('.hello').textContent =
-        'Сервер ещё за старым кодом — обнови Apps Script (новая версия деплоя).';
+        'Сервер ещё за старым кодом - обнови Apps Script (новая версия деплоя).';
       return;
     }
     document.querySelector('.hello').textContent = (r && r.reason) || 'не загрузилось';
@@ -513,7 +516,7 @@ function openGate(step) {
   document.getElementById('pin1').classList.toggle('hidden', step !== 1);
   document.getElementById('lbl2').classList.toggle('hidden', step !== 1);
   document.getElementById('pin2').classList.toggle('hidden', step !== 1);
-  if (step === 1) say('Код принят — задай свой PIN и повтори');
+  if (step === 1) say('Код принят - задай свой PIN и повтори');
   document.getElementById('gateGo').onclick = gateGo;
   ['pin0', 'pin1', 'pin2'].forEach(function (id) {
     document.getElementById(id).onkeydown = function (e) {
@@ -535,7 +538,7 @@ function gateGo() {
     if (p0.length !== 4) { say('4 цифры', 1); return; }
     S.pin = p0;
     api('auth', null, function (r) {
-      if (r && r.ok) { // код/свой PIN верен — вход
+      if (r && r.ok) { // код/свой PIN верен - вход
         localStorage.setItem('maxfit_pin', p0);
         document.getElementById('gate').classList.add('hidden');
         loadAll();
@@ -543,15 +546,15 @@ function gateGo() {
       else { S.pin = ''; say(r && r.reason === 'BAD_PIN' ? 'Неверный код' : (r && r.reason || 'ошибка'), 1); }
     });
   } else { // смена: код уже принят в S.pin, только поля своего PIN
-    if (p1.length !== 4) { say('Свой PIN — 4 цифры', 1); return; }
+    if (p1.length !== 4) { say('Свой PIN - 4 цифры', 1); return; }
     if (p2.length !== 4) { say('Повтори свой PIN', 1); return; }
-    if (p1 !== p2) { say('PINы не совпали — попробуй ещё раз', 1); return; }
+    if (p1 !== p2) { say('PINы не совпали - попробуй ещё раз', 1); return; }
     api('set-pin', null, function (r) {
       if (r && r.ok) {
         S.pin = p1;
         localStorage.setItem('maxfit_pin', p1);
         document.getElementById('gate').classList.add('hidden');
-        say('✅ PIN сохранён — запомнил на этом устройстве');
+        say('✅ PIN сохранён - запомнил на этом устройстве');
         loadAll();
       } else { say(r && (r.reason) || 'не получилось', 1); }
     }, { newPin: p1 });
@@ -576,7 +579,7 @@ function loadDone(r) {
   document.getElementById('tabbar').style.display = 'flex';
   loadMarks();
   document.getElementById('h_sub').textContent =
-    'вес ' + (S.data.state.current_weight_kg || '—') + ' кг · ' +
+    'вес ' + (S.data.state.current_weight_kg || '-') + ' кг · ' +
     String(S.data.state.current_gym_week || '').split(' ')[0];
   render();
 }
@@ -591,7 +594,7 @@ function parseWorkout(text) {
     var L = lines[i];
     if (/^Цель:/i.test(L)) { meta.goal = L; continue; }
     if (/^Режим:/i.test(L)) { meta.regime = L; continue; }
-    // v3.11: блок «Финиш: …» после упражнений — в карточку финиша
+    // v3.11: блок «Финиш: …» после упражнений - в карточку финиша
     var fm = /^[Фф]иниш:?\s*(.+)$/.exec(L);
     if (fm && !/^\d/.test(L)) { meta.finish = fm[1]; continue; }
     if (!meta.venue && /[~≈]\d+\s*мин/.test(L) && !/^\d\./.test(L)) { meta.venue = L; continue; }
@@ -609,7 +612,7 @@ function parseWorkout(text) {
       var sm = /^(.+?)\s*\((.+)\)$/.exec(name);
       if (sm) { name = sm[1]; hint = sm[2]; }
       // v3.6: повторы, слипшиеся с именем («Гоблик приседание 4 × 8»),
-      // отрезаем в spec — имя отдельно, повторы отдельно
+      // отрезаем в spec - имя отдельно, повторы отдельно
       var tail = /^(.+?)\s+(\d+\s*×\s*\d.*)$/.exec(name);
       if (tail) { name = tail[1]; spec = spec || tail[2]; }
       if (/^\d+\s*×\s*\d/.test(next)) {
@@ -642,12 +645,12 @@ function render() {
 function vToday() {
   var d = S.data;
   // страховка «пятницы»: если заголовок todayText не про сегодняшний день
-  // (старый /exec отдавал завтрашнюю строку) — показываем его как «завтра»
+  // (старый /exec отдавал завтрашнюю строку) - показываем его как «завтра»
   var tHead = /(Вс|Пн|Вт|Ср|Чт|Пт|Сб)\s*(\d{2})\.(\d{2})/.exec(String(d.todayText || ''));
   if (tHead && d.today && tHead[3] + '-' + tHead[2] !== d.today.slice(5)) d.todayText = '';
   var w = parseWorkout(d.todayText || d.tomorrowText);
   // v3.6: сверка по ЛОКАЛЬНОЙ дате + заголовку текста: старый /exec
-  // отдаёт завтрашний todayText — не называем его «сегодня»
+  // отдаёт завтрашний todayText - не называем его «сегодня»
   var loc = todayISO();
   var tHead2 = /(Вс|Пн|Вт|Ср|Чт|Пт|Сб)\s*(\d{2})\.(\d{2})/.exec(String(d.todayText || ''));
   var textIsToday = d.todayText && tHead2 && (tHead2[3] + '-' + tHead2[2]) === loc.slice(5);
@@ -663,7 +666,7 @@ function vToday() {
   var doneN = Object.keys(S.ex).filter(function (i) { return S.ex[i].status === 'done'; }).length;
   var allDone = w.ex.length && doneN === w.ex.length;
   if (allDone && S.finale !== todayISO()) {
-    // Peak-End: праздник завершения — один раз в день
+    // Peak-End: праздник завершения - один раз в день
     return '<div class="card"><div class="finale">' +
       '<div class="big-em">💪</div><div class="f-t">Тренировка закрыта</div>' +
       '<div class="cap">Ты пришёл сегодня. Это большое дело.</div>' +
@@ -676,7 +679,7 @@ function vToday() {
 }
 function vTodayCards(using, w) {
   // v3.14: факты, закоммиченные агентом, подкрашивают упражнение даже если
-  // локальных отметок нет (новое устройство / чистый кэш) — прогресс не теряется
+  // локальных отметок нет (новое устройство / чистый кэш) - прогресс не теряется
   var d = S.data;
   var fact = (d.history && d.history[todayISO()]) || [];
   var fstatus = {}, fnote = {};
@@ -724,10 +727,10 @@ function vTodayCards(using, w) {
       '<button class="btn small secondary' + (st === 'done' ? ' on' : '') + '" onclick="exset(' + i + ',\'done\')">✓ Выполнено</button>' +
       '<button class="btn small danger' + (st === 'fail' ? ' on' : '') + '" onclick="exset(' + i + ',\'fail\')">Не выполнил</button>' +
       '</div>' +
-      '<textarea id="exc' + i + '"' + (e.isNew ? ' placeholder="Новое от аналитика — прокомментируй: как зашло, что изменить"' : ' placeholder="Комментарий: вес, замены, самочувствие"') + '>' +
+      '<textarea id="exc' + i + '"' + (e.isNew ? ' placeholder="Новое от аналитика - прокомментируй: как зашло, что изменить"' : ' placeholder="Комментарий: вес, замены, самочувствие"') + '>' +
       esc(S.ex[i] && S.ex[i].note || '') + '</textarea></div></div>';
   }).join('');
-  // v3.14: «Финиш» — последнее упражнение списка (не отдельная карточка), в кольце тоже
+  // v3.14: «Финиш» - последнее упражнение списка (не отдельная карточка), в кольце тоже
   if (w.finish) {
     var fst = (S.ex['fin'] || {}).status || '';
     var fsrv = fst ? '' : (finFact ? finFact.st : '');
@@ -764,7 +767,7 @@ function vTodayCards(using, w) {
     '<div class="card card-pad">' +
     '<div class="card-title" style="font-size:17px">Комментарий к тренировке</div>' +
     '<textarea id="todayc" placeholder="Как прошла тренировка целиком: самочувствие, замены, что мешало"></textarea>' +
-    '<button class="btn primary" style="margin-top:8px;width:100%" onclick="sendReport()">Отправить отчёт агенту — ' + using + '</button>' +
+    '<button class="btn primary" style="margin-top:8px;width:100%" onclick="sendReport()">Отправить отчёт агенту - ' + using + '</button>' +
     '<div class="cap" style="margin-top:8px">Агент закоммитит отметки, комментарии и общий комментарием вечером, как обычный отчёт из Telegram.</div></div>';
 }
 window.go = function (v) { haptic(); S.view = v; render(); window.scrollTo(0, 0); };
@@ -774,10 +777,10 @@ window.finaleHide = function () {
   render();
 };
 window.tog = function (i) { haptic(); var el = document.getElementById('ex' + i); el.classList.toggle('open'); };
-// v3.11: отметки и комментарии — в localStorage, переживают перезапуск WebView
+// v3.11: отметки и комментарии - в localStorage, переживают перезапуск WebView
 function saveMarks() {
   if (!S.data) return;
-  // v3.21: заметки упражнений вычитываем из ДОМ-полей до persist — раньше
+  // v3.21: заметки упражнений вычитываем из ДОМ-полей до persist - раньше
   // render() по кнопке «Выполнено/Не выполнил» перерисовывал textarea пустым,
   // и комментарий пропадал (жалоба владельца 24.12)
   try {
@@ -834,7 +837,7 @@ window.sendReport = function () {
     if (!e) return;
     var note = (document.getElementById('exc' + i) || {}).value || st.note || '';
     if (st.status || note) {
-      lines.push((parseInt(i, 10) + 1) + '. ' + e.name + ' — ' +
+      lines.push((parseInt(i, 10) + 1) + '. ' + e.name + ' - ' +
         (st.status === 'done' ? 'выполнено' : st.status === 'fail' ? 'не выполнил' : 'частично') +
         (note ? ' (' + note + ')' : ''));
     }
@@ -842,19 +845,19 @@ window.sendReport = function () {
   if (w.finish) {
     var fst = (S.ex['fin'] || {}).status || '';
     if (fst) {
-      lines.push('Финиш: ' + w.finish + ' — ' +
+      lines.push('Финиш: ' + w.finish + ' - ' +
         (fst === 'done' ? 'выполнено' : 'не выполнил'));
     }
   }
-  if (!lines.length && !general.trim()) { say('Отметь упражнения или напиши комментарий — иначе отчёт пустой', 1); return; }
+  if (!lines.length && !general.trim()) { say('Отметь упражнения или напиши комментарий - иначе отчёт пустой', 1); return; }
   var text = 'Отчёт из Mini App (' + todayISO() + '):\n' +
     (lines.length ? lines.join('\n') : '') +
     (lines.length && general.trim() ? '\n' : '') +
     (general.trim() ? 'Комментарий: ' + general.trim() : '');
   api('write', { kind: 'feedback', text: text }, function (r) {
     if (r && r.ok) {
-      // v3.13: отметки НЕ сбрасываем — прогресс тренировки остаётся на экране
-      say('✅ Отчёт отправлен — агент закоммитит вечером. Отметки сохранены');
+      // v3.13: отметки НЕ сбрасываем - прогресс тренировки остаётся на экране
+      say('✅ Отчёт отправлен - агент закоммитит вечером. Отметки сохранены');
       render();
     }
     else { say((r && r.reason) || 'не отправилось', 1); }
@@ -887,12 +890,12 @@ function factDone_(reps, weight) {
   var s2 = String(reps || '').toLowerCase();
   if (/сделано|выполнено|сделал/.test(s2)) return true;
   if (/не сделал|не выполнил|fail/.test(s2)) return false;
-  if (/^\d+([\.,]\d+)?$/.test(s2.trim())) return true;   // «10», «12.5» — повторы
-  if (/^\d+\s*[-–]\s*\d+/.test(s2.trim())) return true;  // «40-40-30»
+  if (/^\d+([\.,]\d+)?$/.test(s2.trim())) return true;   // «10», «12.5» - повторы
+  if (/^\d+\s*[--]\s*\d+/.test(s2.trim())) return true;  // «40-40-30»
   if (/мин|сек/.test(s2)) return true;                       // «7 мин», «20 сек»
   return false;
 }
-// v3.15: панель дня в Дневнике — что сделано и что съедено, с тренерскими
+// v3.15: панель дня в Дневнике - что сделано и что съедено, с тренерскими
 // сообщениями на пустые блоки («бедолага» вместо тишины)
 function dayDetail2Html(iso) {
   var d = S.data;
@@ -904,7 +907,7 @@ function dayDetail2Html(iso) {
     (iso === d.today ? ' · сегодня' : '') + '</span>' +
     '<span class="c-val"><button class="chip" style="border:none" onclick="openDay2(\'' + iso + '\')">закрыть</button></span></div>';
   var pr19 = (d.plan || []).filter(function (p) { return p[1] === iso; })[0];
-  if (pr19) { // v3.20: строка тренировки кликабельна — разворачивает историю как в Календаре
+  if (pr19) { // v3.20: строка тренировки кликабельна - разворачивает историю как в Календаре
     var st19 = pr19[4], stCls19 = '';
     if (st19 === 'done') { st19 = 'выполнено'; stCls19 = ' style="color:var(--ok)"'; }
     else if (st19 === 'partial') { st19 = 'частично'; stCls19 = ' style="color:var(--ok)"'; }
@@ -914,22 +917,22 @@ function dayDetail2Html(iso) {
     h += '<div class="cell" style="cursor:pointer;border-top:none" onclick="openW(\'' + iso + '\')">' +
       '<span class="c-main">📋 Тренировка: ' + esc(pr19[3] || '') + ' · <b' + stCls19 + '>' + st19 + '</b></span>' +
       '<span class="c-val"><span class="chev" style="display:inline;font-size:12px">' + (open20 ? '▾' : '▸') + '</span></span></div>';
-    if (openWCheck_(iso)) h += dayDetailHtml(iso); // v3.20: история дня — ядро Календаря
+    if (openWCheck_(iso)) h += dayDetailHtml(iso); // v3.20: история дня - ядро Календаря
   }
-  // v3.20: страховка старого .gs — в history за день есть записи, но все без
+  // v3.20: страховка старого .gs - в history за день есть записи, но все без
   // имён (workouts читался с 3 колонками): показываем подсказку, а не
   // «бедолага, ничего не написал»
   var rawFacts = ((d.history && d.history[iso]) || []);
   if (!facts.length && rawFacts.length && !wt) {
     h += '<div class="cap" style="margin:6px 0 3px">💪 Тренировка</div>' +
       '<div class="cap" style="padding:0 16px 8px;color:#e5a50a">⚠ Тренировка была (' + rawFacts.length +
-      ' записей), но без деталей. Обнови Apps Script до maxfit-miniapp-v3.20.gs — и история по упражнениям появится.</div>' +
+      ' записей), но без деталей. Обнови Apps Script до maxfit-miniapp-v3.20.gs - и история по упражнениям появится.</div>' +
       '<div style="padding:8px 0 6px">' +
       '<textarea id="dayc' + iso + '" placeholder="Что ещё было в этот день: замены, самочувствие, что докупить"></textarea>' +
       '<button class="btn primary" style="margin-top:8px;width:100%" onclick="dayReport(\'' + iso + '\')">Отправить дополнительные сведения за ' + dm(iso) + '</button></div>';
   } else if (!facts.length && rawFacts.length && wt) {
     h += '<div class="cap" style="margin:6px 0 3px;color:#e5a50a">⚠ Записи дня без деталей (' + rawFacts.length +
-      ' шт.) — обнови Apps Script до v3.20, увидишь состав по упражнениям.</div>' +
+      ' шт.) - обнови Apps Script до v3.20, увидишь состав по упражнениям.</div>' +
       '<div style="padding:4px 0 6px">' +
       '<textarea id="dayc' + iso + '" placeholder="Что ещё было в этот день: замены, самочувствие, что докупить"></textarea>' +
       '<button class="btn primary" style="margin-top:8px;width:100%" onclick="dayReport(\'' + iso + '\')">Отправить дополнительные сведения за ' + dm(iso) + '</button></div>';
@@ -937,19 +940,19 @@ function dayDetail2Html(iso) {
     h += '<div class="empty"><div class="big-em">🦥</div>' +
       '<div class="e-t">' + (iso > d.today ? 'День впереди' : 'Никаких данных нет') + '</div>' +
       '<div class="cap">' + (iso > d.today
-        ? 'План появится вечером накануне — как всегда.'
-        : 'Ни тренировки, ни еды не записано. Что ты там, бедолага, ничего не написал? 😢 Расскажи вечером — я закоммичу.') + '</div></div>';
+        ? 'План появится вечером накануне - как всегда.'
+        : 'Ни тренировки, ни еды не записано. Что ты там, бедолага, ничего не написал? 😢 Расскажи вечером - я закоммичу.') + '</div></div>';
     return h + '</div>';
   }
-  // v3.17: Дневник — только ФАКТЫ: что делал и статус. Зелёная заливка =
-  // выполнено, красная = не выполнено (никаких крестиков), 💬 — заметка
-  // v3.20: при развороте тренировки (openW) блок фактов не дублируется —
+  // v3.17: Дневник - только ФАКТЫ: что делал и статус. Зелёная заливка =
+  // выполнено, красная = не выполнено (никаких крестиков), 💬 - заметка
+  // v3.20: при развороте тренировки (openW) блок фактов не дублируется -
   // сама история (назначено ✓/красным + сверх плана) внутри dayDetailHtml
   if (facts.length && !openWCheck_(iso)) {
     S.dayFacts = facts;
     var doneN = facts.filter(function (r) { return factStatus2(r[4], r[5]) === '✓'; }).length;
     h += '<div class="cap" style="margin:6px 0 3px">💪 Сделано: ' + doneN + ' из ' + facts.length +
-      (doneN < facts.length ? ' · красное — не выполнено' : '') + '</div>';
+      (doneN < facts.length ? ' · красное - не выполнено' : '') + '</div>';
     facts.forEach(function (r, i) {
       var st = factStatus2(r[4], r[5]);
       var note = [r[4], r[5]].filter(String).join(' · ');
@@ -966,10 +969,10 @@ function dayDetail2Html(iso) {
     var skip19 = wt && iso <= d.today && pr19 && (pr19[4] === 'no_data' || pr19[4] === 'skipped');
     h += '<div class="cap" style="margin:6px 0 3px">💪 Тренировка</div>' +
       '<div class="cap" style="padding:0 16px 8px' + (skip19 ? ';color:var(--danger)' : '') + '">' + (skip19
-        ? '❌ Не выполнено — тренировка пропущена. Если что-то всё же делал — напиши ниже, я закоммичу.'
+        ? '❌ Не выполнено - тренировка пропущена. Если что-то всё же делал - напиши ниже, я закоммичу.'
         : (wt
-        ? '💤 Была в плане, но записей нет. Что было на самом деле? Расскажи — я не гадаю 😅'
-        : '💪 Данных по тренировке нет: что делал? Отдых — тоже пишем, а то я додумываю за тебя.')) + '</div>' +
+        ? '💤 Была в плане, но записей нет. Что было на самом деле? Расскажи - я не гадаю 😅'
+        : '💪 Данных по тренировке нет: что делал? Отдых - тоже пишем, а то я додумываю за тебя.')) + '</div>' +
       '<div style="padding:8px 0 6px">' +
       '<textarea id="dayc' + iso + '" placeholder="Что ещё было в этот день: замены, самочувствие, что докупить"></textarea>' +
       '<button class="btn primary" style="margin-top:8px;width:100%" onclick="dayReport(\'' + iso + '\')">Отправить дополнительные сведения за ' + dm(iso) + '</button></div>';
@@ -984,7 +987,7 @@ function dayDetail2Html(iso) {
     });
   } else {
     h += '<div class="cap" style="margin:6px 0 3px">🍽️ Еда</div>' +
-      '<div class="cap" style="padding:0 16px 8px">Данных по питанию нет — забыл записать, бедолага? 🙃 Без еды день не посчитать.</div>';
+      '<div class="cap" style="padding:0 16px 8px">Данных по питанию нет - забыл записать, бедолага? 🙃 Без еды день не посчитать.</div>';
   }
   return h + '</div>';
 }
@@ -993,7 +996,7 @@ window.openDay2 = function (iso) {
   S.openDay2 = (S.openDay2 === iso ? '' : iso);
   render();
 };
-// v3.20: разворот тренировки в Дневнике — та же история, что в Календаре
+// v3.20: разворот тренировки в Дневнике - та же история, что в Календаре
 window.openW = function (iso) {
   haptic();
   S.openW = (S.openW === iso ? '' : iso);
@@ -1019,7 +1022,7 @@ function dayFraction_(iso) {
 function factStatus2(reps, weight) {
   var s2 = String(reps || '').toLowerCase();
   if (/не сделал|не выполнил|fail/.test(s2)) return '✗';
-  // v3.13: агент коммитит в workouts ТОЛЬКО выполненное — факт без статуса
+  // v3.13: агент коммитит в workouts ТОЛЬКО выполненное - факт без статуса
   // «не выполнил» считается сделанным; «?» для фактов не существует
   return '✓';
 }
@@ -1035,7 +1038,7 @@ window.exNoteAt2 = function (iso, i) { // v3.20: 💬 к факту сверх �
 window.exNote = function (name, note) {
   haptic();
   sheet('<h3>💬 ' + esc(name) + '</h3>' +
-    '<div class="card card-pad" style="font-size:14px;line-height:1.45">' + esc(note || '—') + '</div>');
+    '<div class="card card-pad" style="font-size:14px;line-height:1.45">' + esc(note || '-') + '</div>');
 };
 
 function dayDetailHtml(iso) {
@@ -1050,7 +1053,7 @@ function dayDetailHtml(iso) {
   var wtext = (d.workoutTexts || {})[iso];
   var fact = (d.history && d.history[iso]) || [];
   var matched = {}; // idx факта → имя назначенного
-  // v3.20: страховка старого .gs — факты пришли без имён упражнений
+  // v3.20: страховка старого .gs - факты пришли без имён упражнений
   // (workouts читался с 3 колонками): день НЕ красним, показываем подсказку
   var factsNamed = fact.some(function (r) { return String(r[2] || '').trim(); });
   if (wtext) {
@@ -1062,18 +1065,18 @@ function dayDetailHtml(iso) {
     });
     h += '<div class="cap" style="margin:8px 0 2px">📌 Упражнения:</div>';
     h += '<div style="margin:0 0 4px">';
-    var past = iso < d.today; // v3.20: сегодня не красним — день ещё идёт
+    var past = iso < d.today; // v3.20: сегодня не красним - день ещё идёт
     if (fact.length && !factsNamed) {
       h += '<div class="cap" style="margin:0 0 6px;color:#e5a50a">⚠ Тренировка была (' + fact.length +
-        ' записей), но без деталей — обнови Apps Script до maxfit-miniapp-v3.20.gs, и здесь появится история по упражнениям.</div>';
+        ' записей), но без деталей - обнови Apps Script до maxfit-miniapp-v3.20.gs, и здесь появится история по упражнениям.</div>';
     }
     w.ex.forEach(function (e, i) {
       var hit = fact.filter(function (r, k) { return matched[k] === e.name; });
-      var st = hit.length ? factStatus2(hit[0][4], hit[0][5]) : (past ? '' : '—');
+      var st = hit.length ? factStatus2(hit[0][4], hit[0][5]) : (past ? '' : '-');
       var note = hit.length ? [hit[0][4], hit[0][5]].filter(String).join(' · ') : '';
-      // v3.20: ЗЕЛЁНЫМ — выполненные (факт есть и не «не выполнил»),
-      // красным — только невыполненные; сегодня без факта — нейтрально;
-      // факты без имён (старый .gs) — тоже нейтрально, не красним
+      // v3.20: ЗЕЛЁНЫМ - выполненные (факт есть и не «не выполнил»),
+      // красным - только невыполненные; сегодня без факта - нейтрально;
+      // факты без имён (старый .gs) - тоже нейтрально, не красним
       var cls = hit.length ? (st === '✗' ? ' fail' : ' done') : (past && factsNamed ? ' fail' : '');
       h += '<div class="drow' + cls + '"><span class="dn"><b>' + esc(e.name) + '</b>' +
         (e.spec ? '<span class="dv" style="display:block;text-align:left;margin-top:1px">' + esc(e.spec) + '</span>' : '') + '</span>' +
@@ -1082,7 +1085,7 @@ function dayDetailHtml(iso) {
           ' <button class="btn small secondary" style="min-height:24px;padding:2px 8px;font-size:12px" onclick="exNote(\'' + esc(e.name).replace(/'/g, "\\'") + '\',\'' + esc(note).replace(/'/g, "\\'") + '\')">💬</button>' : '') +
         '</span></div>';
     });
-    // v3.14: финиш — последнее упражнение списка, считается вместе со всеми
+    // v3.14: финиш - последнее упражнение списка, считается вместе со всеми
     if (w.finish) {
       var fhit = null;
       for (var fk = 0; fk < fact.length; fk++) {
@@ -1091,17 +1094,17 @@ function dayDetailHtml(iso) {
           fhit = fact[fk]; matched[fk] = w.finish; break;
         }
       }
-      var fst2 = fhit ? factStatus2(fhit[4], fhit[5]) : (past ? '' : '—');
+      var fst2 = fhit ? factStatus2(fhit[4], fhit[5]) : (past ? '' : '-');
       var fnote2 = fhit ? [fhit[4], fhit[5]].filter(String).join(' · ') : '';
-      // v3.20: финиш по тем же правилам — сделан = зелёный, не сделан в прошлом = красный
-      // (но не красним, когда факты пришли без имён — старый .gs)
+      // v3.20: финиш по тем же правилам - сделан = зелёный, не сделан в прошлом = красный
+      // (но не красним, когда факты пришли без имён - старый .gs)
       h += '<div class="drow' + (fhit ? (fst2 === '✗' ? ' fail' : ' done') : (past && factsNamed ? ' fail' : '')) + '"><span class="dn"><b>Финиш: ' + esc(w.finish) + '</b></span>' +
         '<span class="dv">' + (fst2 === '✗' ? '' : fst2) +
         (fnote2 && fnote2 !== 'выполнено' && fnote2 !== 'сделано' ?
           ' <button class="btn small secondary" style="min-height:24px;padding:2px 8px;font-size:12px" onclick="exNote(\'Финиш\',\'' + esc(fnote2).replace(/'/g, "\\'") + '\')">💬</button>' : '') +
         '</span></div>';
     }
-    // v3.14: сделанное сверх плана — строками в общий список, без отдельного блока
+    // v3.14: сделанное сверх плана - строками в общий список, без отдельного блока
     fact.forEach(function (r, k) {
       if (matched[k] !== undefined) return;
       if (!String(r[2] || '').trim()) return; // v3.15: пустых зелёных строк не бывает
@@ -1116,8 +1119,8 @@ function dayDetailHtml(iso) {
     h += '</div>';
   }
   if (!fact.length && !wtext) {
-    h += '<div class="cap" style="padding:4px 0">Фактов за день нет — только план: ' +
-      esc((d.plan || []).filter(function (p) { return p[1] === iso; }).map(function (p) { return p[3]; }).join(', ') || '—') + '</div>';
+    h += '<div class="cap" style="padding:4px 0">Фактов за день нет - только план: ' +
+      esc((d.plan || []).filter(function (p) { return p[1] === iso; }).map(function (p) { return p[3]; }).join(', ') || '-') + '</div>';
   }
   h += '<div style="padding:8px 0 6px">' +
     '<textarea id="dayc' + iso + '" placeholder="Комментарий к тренировке дня: как прошёл, замены, самочувствие"></textarea>' +
@@ -1128,18 +1131,18 @@ function dayDetailHtml(iso) {
 }
 window.dayReport = function (iso) {
   var note = (document.getElementById('dayc' + iso) || {}).value || '';
-  if (!note.trim()) { say('Напиши комментарий — иначе отчёт пустой', 1); return; }
+  if (!note.trim()) { say('Напиши комментарий - иначе отчёт пустой', 1); return; }
   var d = S.data;
   var planRow = (d.plan || []).filter(function (p) { return p[1] === iso; })[0];
   var fact = (d.history && d.history[iso]) || [];
   var doneN = fact.filter(function (r) { return factStatus2(r[4], r[5]) === '✓'; }).length;
   var text = 'Отчёт из Mini App за ' + iso + ' (' + wd(iso) + '):\n' +
-    'Тренировка: ' + (planRow ? (planRow[3] || '') : '—') + '\n' +
-    'Статус: ' + (planRow ? (planRow[4] || '—') : '—') +
+    'Тренировка: ' + (planRow ? (planRow[3] || '') : '-') + '\n' +
+    'Статус: ' + (planRow ? (planRow[4] || '-') : '-') +
     (fact.length ? ' · выполнено ' + doneN + ' из ' + fact.length + ' упр.' : '') + '\n' +
     'Комментарий: ' + note.trim();
   api('write', { kind: 'feedback', text: text }, function (r) {
-    if (r && r.ok) { say('✅ Отчёт за ' + dm(iso) + ' отправлен — агент закоммитит вечером'); (document.getElementById('dayc' + iso) || {}).value = ''; }
+    if (r && r.ok) { say('✅ Отчёт за ' + dm(iso) + ' отправлен - агент закоммитит вечером'); (document.getElementById('dayc' + iso) || {}).value = ''; }
     else { say((r && r.reason) || 'не отправилось', 1); }
   });
 };
@@ -1159,7 +1162,7 @@ window.toggleEx = function (iso, idx) {
   var cur = factStatus(r[4]);
   var st = cur === '✓' ? 'не выполнил' : 'сделано'; // '?' и '✗' → сделано
   api('write', { kind: 'day_status', date: iso, exercise: r[2], status: st }, function (res) {
-    if (res && res.ok) { say('Сохранил: ' + r[2] + ' — ' + st); loadAll(); }
+    if (res && res.ok) { say('Сохранил: ' + r[2] + ' - ' + st); loadAll(); }
     else { say((res && res.reason) || 'не сохранилось', 1); }
   });
 };
@@ -1173,7 +1176,7 @@ function vWeek() {
     var open = S.openDay === r[1];
     if (r[4] === 'done' || r[4] === 'partial') {
       // v3.21: плашка-прогресс (владелец): заливка зелёным слева-направо по %
-      // выполнения; буквы над зелёным — белые, над незалитым — серые (.pchip в CSS).
+      // выполнения; буквы над зелёным - белые, над незалитым - серые (.pchip в CSS).
       // «сделано» = 100%; «частично NN%» = заливка на NN% ширины плашки.
       var hasFacts = ((d.history && d.history[r[1]]) || []).some(function (x) { return String(x[2] || '').trim(); });
       var full19 = r[4] === 'done';
@@ -1196,14 +1199,14 @@ function vWeek() {
   }).join('') || '<div class="empty"><div class="e-t">План пуст</div></div>';
   return '<div class="card">' + rows + '</div>' +
     '<div class="card"><div class="cell"><span class="c-main">Зал на этой неделе</span>' +
-    '<span class="c-val">' + esc(d.state.current_gym_week || '—') + '</span></div>' +
+    '<span class="c-val">' + esc(d.state.current_gym_week || '-') + '</span></div>' +
     '<div class="cell"><span class="c-main">Следующая неделя</span>' +
-    '<span class="c-val">' + esc(d.state.next_week_gym || '—') + '</span></div></div>' +
-    '<div class="card card-pad"><button class="btn secondary" onclick="go(\'athlete\')">Сменить зал недели — в разделе «Атлет»</button></div>';
+    '<span class="c-val">' + esc(d.state.next_week_gym || '-') + '</span></div></div>' +
+    '<div class="card card-pad"><button class="btn secondary" onclick="go(\'athlete\')">Сменить зал недели - в разделе «Атлет»</button></div>';
 }
 
 /* ---------- ПИТАНИЕ ---------- */
-// v3.20: вкладка Питание — сегмент «Сегодня / Завтра», раскрывающиеся блюда
+// v3.20: вкладка Питание - сегмент «Сегодня / Завтра», раскрывающиеся блюда
 // (состав, ккал/БЖУ из текста, что купить, картинка-эмодзи, 👍/👎 + комментарий)
 function vFood() {
   var d = S.data;
@@ -1233,13 +1236,13 @@ function vFood() {
       '<span class="c-val">' + (r[5] ? esc(r[5]) + ' ккал' : 'агент уточнит вечером') +
       (r[7] ? ' · Б ' + esc(r[7]) + ' г' : '') + '</span></div>';
   }).join('') || '<div class="empty"><div class="e-t">Сегодня пока пусто</div>' +
-    '<div class="cap">Добавь приём — агент посчитает ккал и белок вечером, колесо сдвинется.</div></div>';
+    '<div class="cap">Добавь приём - агент посчитает ккал и белок вечером, колесо сдвинется.</div></div>';
   return '<div class="card card-pad">' +
     '<div style="display:flex;gap:16px;align-items:center">' +
     '<div class="ring" style="--p:' + protPct + '"><i>' + protPct + '%</i></div>' +
     '<div style="flex:1">' +
-    '<div class="big">' + kcal + ' <span class="unit">ккал из ' + (targetKcal || '—') + '</span></div>' +
-    '<div class="cap" style="margin:2px 0 8px">Белок ' + Math.round(prot) + ' из ' + (targetProt || '—') + ' г</div>' +
+    '<div class="big">' + kcal + ' <span class="unit">ккал из ' + (targetKcal || '-') + '</span></div>' +
+    '<div class="cap" style="margin:2px 0 8px">Белок ' + Math.round(prot) + ' из ' + (targetProt || '-') + ' г</div>' +
     '<div class="bar' + (targetKcal && kcal > targetKcal ? ' over' : '') + '"><i style="width:' + kcalPct + '%"></i></div>' +
     '</div></div>' +
     '<div class="cap" style="margin-top:8px">Таргеты считает агент по цели; в приложении не пересчитываются.</div></div>' +
@@ -1254,7 +1257,7 @@ function vFood() {
     (seg === 'today'
       ? '<div class="section">Сегодня записано</div>' +
         '<div class="card">' + histRows + '</div>' +
-        '<div class="cap" style="padding:0 16px 8px">Прошлые дни — во вкладке «Дневник»: тапни по дню.</div>'
+        '<div class="cap" style="padding:0 16px 8px">Прошлые дни - во вкладке «Дневник»: тапни по дню.</div>'
       : '');
 }
 window.uiMealRate = function (iso, meal) { // v3.16: отзыв по блюду плана
@@ -1286,7 +1289,7 @@ window.saveMealRate = function (iso, meal) {
   var fb = (document.getElementById('mr_fb') || {}).value || '';
   if (!S.mrate && !fb.trim()) { say('Отметь 👍/👎 или напиши комментарий', 1); return; }
   api('write', { kind: 'meal_rate', date: iso, meal: meal, rating: S.mrate, feedback: fb.trim() }, function (r) {
-    if (r && r.ok) { closeSheet(); say('✅ Отзыв записан — агент учтёт в следующем плане'); loadAll(); }
+    if (r && r.ok) { closeSheet(); say('✅ Отзыв записан - агент учтёт в следующем плане'); loadAll(); }
     else { say((r && r.reason) || 'не отправилось', 1); }
   });
 };
@@ -1295,16 +1298,16 @@ window.uiMeal = function () {
     '<label>Что съел (простым языком)</label><input id="m_d" placeholder="творог 200 г, кофе">' +
     '<div style="display:flex;gap:10px"><div style="flex:1"><label>Ккал (если знаешь)</label><input id="m_k" type="number" inputmode="numeric"></div>' +
     '<div style="flex:1"><label>Белок, г</label><input id="m_p" type="number" inputmode="numeric"></div></div>' +
-    '<div class="cap" style="margin:8px 0">Не знаешь — оставь пустым: агент распознает вечером и уточнит.</div>' +
+    '<div class="cap" style="margin:8px 0">Не знаешь - оставь пустым: агент распознает вечером и уточнит.</div>' +
     '<button class="btn primary" style="margin-top:8px" onclick="saveMeal()">Сохранить</button>');
 };
 window.saveMeal = function () {
   var btn = document.querySelector('.sheet .btn.primary');
-  if (btn && btn.disabled) return;               // v3.12: антидубль — один тап = один приём
+  if (btn && btn.disabled) return;               // v3.12: антидубль - один тап = один приём
   if (btn) { btn.disabled = true; btn.textContent = 'Сохраняю…'; }
   api('write', { kind: 'meal', dish: v('m_d'), kcal: v('m_k'), protein_g: v('m_p') }, function (r) {
     closeSheet();
-    if (r && r.ok) { say('✅ Приём записан — агент уточнит вечером'); loadAll(); }
+    if (r && r.ok) { say('✅ Приём записан - агент уточнит вечером'); loadAll(); }
     else { say((r && r.reason) || 'не сохранилось', 1); }
   });
 };
@@ -1314,12 +1317,12 @@ window.uiMealPhoto = function () {
   inp.onchange = function () {
     if (!inp.files || !inp.files[0]) return;
     var f = inp.files[0];
-    if (f.size > 4 * 1024 * 1024) { say('Фото больше 4 МБ — сожми, пожалуйста', 1); return; }
+    if (f.size > 4 * 1024 * 1024) { say('Фото больше 4 МБ - сожми, пожалуйста', 1); return; }
     var fr = new FileReader();
     fr.onload = function () {
       var b64 = String(fr.result).split(',')[1];
       api('write', { kind: 'meal', dish: 'фото блюда', data: b64, mime: f.type }, function (r) {
-        if (r && r.ok) { say('📷 Фото уходит агенту — он распознает и уточнит ккал'); loadAll(); }
+        if (r && r.ok) { say('📷 Фото уходит агенту - он распознает и уточнит ккал'); loadAll(); }
         else { say((r && r.reason) || 'не сохранилось', 1); }
       });
     };
@@ -1328,9 +1331,9 @@ window.uiMealPhoto = function () {
   inp.click();
 };
 
-// v3.12: план питания — meal_plan: [date, meal, text, products, soup_week, checked]
+// v3.12: план питания - meal_plan: [date, meal, text, products, soup_week, checked]
 // v3.16: F:rating (👍/👎), G:feedback
-// v3.20: каждое блюдо — раскрывающаяся карточка: состав, ккал/БЖУ из текста,
+// v3.20: каждое блюдо - раскрывающаяся карточка: состав, ккал/БЖУ из текста,
 // чек-лист покупок, картинка-эмодзи по типу блюда, оценка 👍/👎 + комментарий
 function tomorrowISO_() {
   var t = new Date(Date.now() + 3 * 3600 * 1000 + 86400 * 1000);
@@ -1342,7 +1345,7 @@ function strTime_(t) {
   if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(11, 16); // Date 1899 → строка времени
   return v;
 }
-// v3.20: вкладка Питания — переключение Сегодня/Завтра
+// v3.20: вкладка Питания - переключение Сегодня/Завтра
 window.mealTab = function (v) {
   haptic();
   S.mealTab = v;
@@ -1375,7 +1378,7 @@ function mealKbju_(text) {
   var out = {};
   var m = /~?\s*(\d{3,4})\s*ккал/i.exec(String(text || ''));
   if (m) out.kcal = m[1];
-  var b = /Б\s*[:–-]?\s*(\d{1,3})/i.exec(String(text || ''));
+  var b = /Б\s*[:--]?\s*(\d{1,3})/i.exec(String(text || ''));
   if (b) out.prot = b[1];
   return out;
 }
@@ -1400,15 +1403,15 @@ function mealDayHtml(d, iso, label, rows, hasToday, hasTmrw) {
   if (!rows.length) {
     if (label === 'завтра' && !hasTmrw) {
       return '<div class="empty"><div class="e-t">На завтра меню пока нет</div>' +
-        '<div class="cap">Меню на завтра готовится заранее — к вечеру позавчерашнего дня, чтобы был целый день на покупки. Если пусто — напиши боту, агент добьёт план.</div></div>';
+        '<div class="cap">Меню на завтра готовится заранее - к вечеру позавчерашнего дня, чтобы был целый день на покупки. Если пусто - напиши боту, агент добьёт план.</div></div>';
     }
     return '<div class="empty"><div class="e-t">Меню на ' + label + ' пока нет</div>' +
-      '<div class="cap">Агент составляет план заранее — если пусто, напиши боту.</div></div>';
+      '<div class="cap">Агент составляет план заранее - если пусто, напиши боту.</div></div>';
   }
   var names = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', soup: 'Суп на неделю' };
   var order = ['breakfast', 'lunch', 'dinner', 'soup'];
-  // сколько строк дня несут products: одна — общий чек-лист дня (в каждом блюде),
-  // несколько — списки привязаны к конкретным блюдам
+  // сколько строк дня несут products: одна - общий чек-лист дня (в каждом блюде),
+  // несколько - списки привязаны к конкретным блюдам
   var prodRows = rows.filter(function (r) { return String(r[3] || '').trim(); });
   var singleList = prodRows.length === 1;
   var out = order.filter(function (k) {
@@ -1429,7 +1432,7 @@ function mealCardHtml(d, iso, mealKey, r, mealName, singleList) {
   var items = mealItems_(text);
   var emoji = mealEmoji_(text);
   var head = text.replace(/~?\s*\(\s*~?\d{3,4}\s*ккал[^)]*\)\s*$/i, '').trim() || mealName;
-  // v3.20: чек-лист покупок — только собственный products строки; общий
+  // v3.20: чек-лист покупок - только собственный products строки; общий
   // список дня (одна строка с products) показываем в каждом блюде
   var plist = [];
   if (String(r[3] || '').trim()) {
@@ -1459,7 +1462,7 @@ function mealCardHtml(d, iso, mealKey, r, mealName, singleList) {
     (plist.length ?
       '<div class="cap" style="margin:8px 0 6px">🛒 Что купить' + (singleList ? ' на день:' : ' для этого блюда:') + '</div>' +
       plist.map(function (it, i) {
-        // v3.21: .buy-row — чекбокс 20px + переносящийся текст (мобильная вёрстка)
+        // v3.21: .buy-row - чекбокс 20px + переносящийся текст (мобильная вёрстка)
         return '<label class="buy-row"><input type="checkbox" onchange="mealCheck(\'' + iso + '\',' + i + ',this.checked)">' +
           '<span>' + esc(it) + '</span></label>';
       }).join('') : '') +
@@ -1468,7 +1471,7 @@ function mealCardHtml(d, iso, mealKey, r, mealName, singleList) {
     '<button class="btn small secondary rate-btn" onclick="uiMealRate(\'' + iso + '\',\'' + mealKey + '\')">👍👎 Оценить блюдо</button>' +
     '</div></div></div>';
 }
-function mealSoupHtml(d) { // суп недели — больше не отдельная карточка, но функция оставлена для совместимости
+function mealSoupHtml(d) { // суп недели - больше не отдельная карточка, но функция оставлена для совместимости
   var soup = (d.mealPlan || []).filter(function (r) { return String(r[1]) === 'soup'; })[0];
   if (!soup || !String(soup[2] || '').trim()) return '';
   return '<div class="card"><div class="cell"><span class="c-main">🍲 Суп на неделю</span>' +
@@ -1490,12 +1493,12 @@ function vProgress() {
     var iso = String(r[0]).slice(0, 10);
     if (!food[iso]) food[iso] = { kcal: 0, photo: false };
     food[iso].kcal += Number(r[5]) || 0;
-    if (/^фото/i.test(String(r[3] || ''))) food[iso].photo = true; // признак фото — в блюде
+    if (/^фото/i.test(String(r[3] || ''))) food[iso].photo = true; // признак фото - в блюде
   });
   var kcalT = Number(d.state.kcal_target || 0);
   var planMap = {};
   (d.plan || []).forEach(function (r) { planMap[r[1]] = r[4]; });
-  // сетка Пн..Вс: 6 недель — от Пн (5 недель назад) до Вс текущей недели
+  // сетка Пн..Вс: 6 недель - от Пн (5 недель назад) до Вс текущей недели
   var cells = '<div class="cal-h"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>';
   var dates = [];
   var cur = new Date(); cur.setHours(12, 0, 0, 0);
@@ -1524,41 +1527,41 @@ function vProgress() {
     }
     mcount++;
     var cls = 'd', stl = '';
-    if (days[iso]) { // v3.14: тренировочный день — заливка пропорционально сделанному
+    if (days[iso]) { // v3.14: тренировочный день - заливка пропорционально сделанному
       var frac = dayFraction_(iso);
       if (frac >= 0.999) cls += ' w';
       else if (frac > 0.001) {
         var p = Math.round(100 * frac);
         cls += ' o';
-        // v3.21: заливка слева-направо (как плашка), буквы — серые (.cal .d.o)
+        // v3.21: заливка слева-направо (как плашка), буквы - серые (.cal .d.o)
         stl = ' style="background:linear-gradient(to right,rgba(45,164,78,.85) ' + p + '%,transparent ' + p + '%)"';
-      } else cls += (iso < d.today ? ' x' : ' g'); // v3.19: пропуск — красным (сегодня — нейтрально)
+      } else cls += (iso < d.today ? ' x' : ' g'); // v3.19: пропуск - красным (сегодня - нейтрально)
     }
     else if (food[iso] && iso <= d.today) { // день прошёл: питание важнее статуса плана
       // v3.22 (владелец): без полосы вокруг клетки; зелёная заливка = прогресс
-      // нормы ккал (0-100% от таргета), буквы: залито — белые, не залито — серые
+      // нормы ккал (0-100% от таргета), буквы: залито - белые, не залито - серые
       var over = kcalT ? food[iso].kcal - kcalT : 0;
-      if (!food[iso].photo) cls += ' fg';               // фото нет — серый фон
-      else if (over <= 0.25 * kcalT) {                  // норма и лёгкий перебор — зелёная заливка
+      if (!food[iso].photo) cls += ' fg';               // фото нет - серый фон
+      else if (over <= 0.25 * kcalT) {                  // норма и лёгкий перебор - зелёная заливка
         var fp = kcalT ? Math.round(100 * Math.min(1, food[iso].kcal / kcalT)) : 0;
         cls += ' fo';
         stl = ' style="--fp:' + fp + '%"';
       }
-      else cls += ' r';                                 // сильный перебор — красная заливка
+      else cls += ' r';                                 // сильный перебор - красная заливка
     }
-    else if (planMap[iso] === 'skipped') cls += ' m'; // явный пропуск — красный
-    else if (iso <= d.today) cls += ' g';             // активности не было — серый аутлайн
+    else if (planMap[iso] === 'skipped') cls += ' m'; // явный пропуск - красный
+    else if (iso <= d.today) cls += ' g';             // активности не было - серый аутлайн
     else if (iso > d.today) cls += ' f';
     if (iso === d.today) cls += ' t';
     var click = ' onclick="openDay2(\'' + iso + '\')"';
     var styleAttr = stl ? stl.replace('style="', 'style="cursor:pointer;') : ' style="cursor:pointer"';
-    // v3.22: дни питания — число в <b>, чтобы работала градиентная обрезка букв (white/grey)
+    // v3.22: дни питания - число в <b>, чтобы работала градиентная обрезка букв (white/grey)
     var label = parseInt(iso.slice(8), 10);
     if (cls.indexOf('fo') >= 0 || cls.indexOf('fg') >= 0) label = '<b>' + label + '</b>';
     cells += '<div class="' + cls + '"' + styleAttr + click + ' role="button">' + label + '</div>';
   });
   cells += '</div>';
-  var dot = ''; // v3.6: легенда убрана по просьбе владельца — цвета говорят сами
+  var dot = ''; // v3.6: легенда убрана по просьбе владельца - цвета говорят сами
   var evening = eveningNag(d);
   var w = d.weight || [];
   var last = w.length ? w[w.length - 1] : null;
@@ -1569,7 +1572,7 @@ function vProgress() {
       '<span class="c-val">' + esc(r[2]) + '/' + esc(r[1]) + ' · ' + pct(r[3]) + '</span></div>';
   }).join('');
   return '<div class="card card-pad">' +
-    '<div class="big">' + (last ? esc(last[1]) : '—') + ' <span class="unit">кг</span></div>' +
+    '<div class="big">' + (last ? esc(last[1]) : '-') + ' <span class="unit">кг</span></div>' +
     (trend !== null ? '<div class="cap">' + (trend > 0 ? '+' : '') + trend + ' кг за период (' + dm(first[0]) + ' → ' + dm(last[0]) + ')</div>' : '<div class="cap">вес не вносили</div>') +
     '<div class="bar ok" style="margin-top:10px"><i style="width:' + weightBar() + '%"></i></div>' +
     (d.state.current_weight_kg && d.goals && d.goals[0] ? '<div class="cap" style="margin-top:6px">к цели №1: ' + esc(d.goals[0][1]) + '</div>' : '') +
@@ -1577,13 +1580,13 @@ function vProgress() {
     '<div class="section">Календарь активности · 6 недель</div>' +
     '<div class="card card-pad">' + cells +
     dot + '</div>' +
-    '<div class="cap" style="padding:4px 16px 0">Тапни по дню — что сделано и что съедено</div>' +
+    '<div class="cap" style="padding:4px 16px 0">Тапни по дню - что сделано и что съедено</div>' +
     (S.openDay2 ? dayDetail2Html(S.openDay2) : '') +
     (evening ? '<div class="card card-pad" style="border-color:rgba(255,204,0,.45)">' + evening + '</div>' : '') +
     '<div class="section" onclick="toggleArchive()" style="cursor:pointer">📦 Архив ' +
     (S.archive ? '· ▾' : '· ▸') + '</div>' +
     (S.archive ? '<div class="card">' + (arc || '<div class="empty"><div class="e-t">Сводок ещё нет</div></div>') + '</div>' : '') +
-    '<div class="cap" style="padding:0 16px 10px;color:var(--hint);font-size:13px">Всё, что не видно на календаре 6 недель — истории недель и старые сводки</div>';
+    '<div class="cap" style="padding:0 16px 10px;color:var(--hint);font-size:13px">Всё, что не видно на календаре 6 недель - истории недель и старые сводки</div>';
 }
 window.toggleArchive = function () {
   haptic();
@@ -1591,7 +1594,7 @@ window.toggleArchive = function () {
   render();
 };
 function eveningNag(d) {
-  // 22:30 MSK напоминание: нет фото еды за сегодня и не отмечено — попросить
+  // 22:30 MSK напоминание: нет фото еды за сегодня и не отмечено - попросить
   if (!d.today) return '';
   var had = (d.food || []).some(function (r) { return String(r[0]).slice(0, 10) === d.today; });
   var workoutDone = (d.workoutDays || []).indexOf(d.today) !== -1;
@@ -1602,7 +1605,7 @@ function eveningNag(d) {
   if (!evening || had || doneMarked || workoutDone) return '';
   return '<div style="display:flex;gap:10px;align-items:center">' +
     '<div style="font-size:26px">📷</div><div><div class="card-title" style="font-size:16px">Вечерняя сверка</div>' +
-    '<div class="cap" style="margin-top:2px">Сегодня нет фото еды и отметок. Загляни в журнал еды — ' +
+    '<div class="cap" style="margin-top:2px">Сегодня нет фото еды и отметок. Загляни в журнал еды - ' +
     'прикрепи фото блюда (Дневник раскрасит день), а тренировку отметь в «Сегодня».</div></div></div>' +
     '<button class="btn primary" style="margin-top:10px" onclick="go(\'food\')">Открыть питание</button>';
 }
@@ -1624,7 +1627,7 @@ function vGoals() {
     '<div style="display:flex;gap:10px;align-items:baseline">' +
     '<span class="cap" style="color:var(--link);font-weight:700">№' + esc(g[0]) + '</span>' +
     '<span class="card-title" style="font-size:17px">' + esc(g[1]) + '</span></div>' +
-    (g[5] ? '<div class="cap" style="margin:4px 0">' + esc(g[5]) + ' · сейчас ' + esc(g[4] || '—') + '</div>' : '') +
+    (g[5] ? '<div class="cap" style="margin:4px 0">' + esc(g[5]) + ' · сейчас ' + esc(g[4] || '-') + '</div>' : '') +
     '<button class="btn secondary" style="margin-top:8px" onclick="editGoal(' + i + ')">Править</button></div>';
   }).join('') || '<div class="card"><div class="empty"><div class="e-t">Целей нет</div></div></div>';
   return cards;
@@ -1646,13 +1649,13 @@ window.saveGoal = function (i) {
   var goals = S.data.goals.map(function (x, j) { return j === i ? g : x; });
   api('write', { kind: 'goals', goals: goals }, function (r) {
     closeSheet();
-    if (r && r.ok) { say('Цель обновлена — агент применит вечером'); loadAll(); }
+    if (r && r.ok) { say('Цель обновлена - агент применит вечером'); loadAll(); }
     else { say((r && r.reason) || 'не сохранилось', 1); }
   });
 };
 
 /* ---------- АТЛЕТ (бывш. Ещё + Цели) ---------- */
-// v3.14: аватар — фото из Telegram по умолчанию, иначе м/ж на выбор
+// v3.14: аватар - фото из Telegram по умолчанию, иначе м/ж на выбор
 function tgUser() {
   try { return ((window.Telegram || {}).WebApp || {}).initDataUnsafe && Telegram.WebApp.initDataUnsafe.user || {}; }
   catch (e) { return {}; }
@@ -1685,7 +1688,7 @@ function vAthlete() {
       '<span class="c-val">' + esc(r[1] || '') + ' ' +
       '<button class="chip miss" style="border:none" onclick="delVenue(\'' + esc(r[0]).replace(/'/g, "\\'") + '\')">удалить</button></span></div>';
   }).join('') || '<div class="empty"><div class="e-t">Площадок нет</div>' +
-    '<div class="cap">Добавь зал, дом или офис — ротация подхватит.</div></div>';
+    '<div class="cap">Добавь зал, дом или офис - ротация подхватит.</div></div>';
   var gym = (d.gym || []).slice().reverse().map(function (r) {
     var st = r[3] === 'new' ? 'chip now' : r[3] === 'analyzed' ? 'chip ok' : 'chip';
     return '<div class="cell"><span class="c-main">' + dm(r[0]) + ' · ' + esc(r[1] || '') + '</span>' +
@@ -1706,10 +1709,10 @@ function vAthlete() {
     '</div>' +
     '<div class="section">Параметры</div>' +
     '<div class="card">' +
-    param('Вес', (d.state.current_weight_kg ? esc(d.state.current_weight_kg) + ' кг' : '—') + (d.state.weight_as_of ? ' · на ' + dm(d.state.weight_as_of) : '')) +
-    param('Рост', d.state.height_cm ? esc(d.state.height_cm) + ' см' : '—') +
-    param('Талия', wl && wl[2] ? esc(wl[2]) + ' см' : '—') +
-    param('Возраст', d.state.age_years ? esc(d.state.age_years) : '—') +
+    param('Вес', (d.state.current_weight_kg ? esc(d.state.current_weight_kg) + ' кг' : '-') + (d.state.weight_as_of ? ' · на ' + dm(d.state.weight_as_of) : '')) +
+    param('Рост', d.state.height_cm ? esc(d.state.height_cm) + ' см' : '-') +
+    param('Талия', wl && wl[2] ? esc(wl[2]) + ' см' : '-') +
+    param('Возраст', d.state.age_years ? esc(d.state.age_years) : '-') +
     '</div>' +
     '<div class="card card-pad"><button class="btn secondary" onclick="uiProfile()">Править параметры</button></div>' +
     '<div class="section">Цели</div>' +
@@ -1720,8 +1723,8 @@ function vAthlete() {
     '<div class="section">Оснащение зала (фото)</div>' +
     '<div class="card">' + (gym || '<div class="empty"><div class="e-t">Фото ещё не добавляли</div></div>') + '</div>' +
     '<div class="card card-pad"><button class="btn secondary" onclick="uiGymPhoto()">📷 Прикрепить фото тренажёра</button>' +
-    '<div class="cap" style="margin-top:8px">Фото уходит агенту (status=new) — он внесёт в каталог до следующей тренировки.</div></div>' +
-    '<div class="card card-pad"><div class="cap">MaxFit Box v3.14 (miniapp v3.14) · данные — твоя Google-книга · ' +
+    '<div class="cap" style="margin-top:8px">Фото уходит агенту (status=new) - он внесёт в каталог до следующей тренировки.</div></div>' +
+    '<div class="card card-pad"><div class="cap">MaxFit Box v3.14 (miniapp v3.14) · данные - твоя Google-книга · ' +
     'PIN хранится на устройстве · <a href="#" class="link" onclick="resetPin();return false">сменить PIN</a>' +
     '<br>Отчёты и правки подхватываются вечерним циклом агента (22:00 MSK).</div></div>';
 }
@@ -1742,7 +1745,7 @@ window.setAvatar = function (m) {
 };
 window.uiProfile = function () {
   haptic();
-  var d = S.data; // v3.14: поля предзаполнены текущими значениями — правь только то, что изменилось
+  var d = S.data; // v3.14: поля предзаполнены текущими значениями - правь только то, что изменилось
   var wl = (d.weight || []);
   var last = wl.length ? wl[wl.length - 1] : null;
   sheet('<h3>Про атлета</h3>' +
@@ -1757,16 +1760,16 @@ window.saveProfile = function () {
   if (btn) { btn.disabled = true; btn.textContent = 'Сохраняю…'; } // v3.14: живой отклик, никаких «затупило»
   api('write', { kind: 'profile', weight_kg: v('p_w'), waist_cm: v('p_wa'), age_years: v('p_a'), height_cm: v('p_h') },
     function (r) {
-      if (r && r.ok) { closeSheet(); say('✅ Профиль сохранён — агент увидит вечером'); loadAll(); }
+      if (r && r.ok) { closeSheet(); say('✅ Профиль сохранён - агент увидит вечером'); loadAll(); }
       else {
-        if (btn) { btn.disabled = false; btn.textContent = 'Сохранить'; } // менюшка остаётся — данные не пропадут
+        if (btn) { btn.disabled = false; btn.textContent = 'Сохранить'; } // менюшка остаётся - данные не пропадут
         say((r && r.reason) || 'не сохранилось', 1);
       }
     });
 };
 window.uiVenue = function () {
   sheet('<h3>Площадка</h3>' +
-    '<label>Название (дом / офис / клуб) — как в ротации</label><input id="v_n" placeholder="офис">' +
+    '<label>Название (дом / офис / клуб) - как в ротации</label><input id="v_n" placeholder="офис">' +
     '<label>Тип</label><input id="v_t" placeholder="офис или дом">' +
     '<label>Комментарий (что там, когда ходишь)</label><input id="v_c" placeholder="зал у офиса, будни утром">' +
     '<button class="btn primary" style="margin-top:12px" onclick="saveVenue()">Сохранить</button>');
@@ -1790,13 +1793,13 @@ window.uiGymPhoto = function () {
   inp.onchange = function () {
     if (!inp.files || !inp.files[0]) return;
     var f = inp.files[0];
-    if (f.size > 4 * 1024 * 1024) { say('Фото больше 4 МБ — сожми, пожалуйста', 1); return; }
+    if (f.size > 4 * 1024 * 1024) { say('Фото больше 4 МБ - сожми, пожалуйста', 1); return; }
     var fr = new FileReader();
     fr.onload = function () {
       var b64 = String(fr.result).split(',')[1];
       api('write', { kind: 'gym_photo', gym: S.data.state.current_gym_week || '', note: 'фото из Mini App', mime: f.type, data: b64 },
         function (r) {
-          if (r && r.ok) { say('📷 Фото уходит агенту — он внесёт до следующей тренировки'); loadAll(); }
+          if (r && r.ok) { say('📷 Фото уходит агенту - он внесёт до следующей тренировки'); loadAll(); }
           else { say((r && r.reason) || 'не сохранилось', 1); }
         });
     };

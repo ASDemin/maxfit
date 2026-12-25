@@ -35,7 +35,7 @@
     "tdee_override_kcal": null,
     "protein_g_per_kg": [1.6, 2.2],
     "deficit_kcal": [300, 500],
-    "note": "tdee_override_kcal: null = агент посчитает по Миффлину — Сан-Жеору, когда появятся возраст/рост/вес в owner"
+    "note": "tdee_override_kcal: null = агент посчитает по Миффлину - Сан-Жеору, когда появятся возраст/рост/вес в owner"
   },
   "gyms": {
     "rotation": ["gym_a", "home"],
@@ -61,7 +61,7 @@
     "weekly_report": true,
     "deload_every_n_weeks": 12,
     "progression": {"upper_kg": 2.5, "lower_kg": 5, "sessions_before_add": 2},
-    "note": "progression: +2,5 кг верхние компаунды / +5 кг нижние после 2 сессий на верху диапазона (доказательный стандарт); photo_share=false — фото сохраняются, но VLM их не качает"
+    "note": "progression: +2,5 кг верхние компаунды / +5 кг нижние после 2 сессий на верху диапазона (доказательный стандарт); photo_share=false - фото сохраняются, но VLM их не качает"
   },
   "integration": {
     "grillme": true,
