@@ -1,93 +1,88 @@
-# MaxFit - a training log that keeps itself
+# MaxFit - дневник тренировок, который сам себя ведёт
 
-You train without a coach. The plan lives in your head, the log gets
-abandoned around week two, progress is "I think there's some." MaxFit
-closes that gap: a Telegram bot collects your reports and meal photos,
-an AI agent reconciles the facts every evening and fixes the plan, and
-the next morning the workout lands in your phone with weights attached.
-Skip a day - the rest of the week gets rebuilt around your goal instead
-of being "made up."
+> English version: [README_eng.md](README_eng.md)
 
-Food is a separate loop. A menu builder assembles meals under your
-calorie and protein targets: everyday groceries, variety instead of
-"buckwheat and chicken again," and a shopping list pulled from the
-VkusVill storefront with real prices.
+Вы тренируетесь без тренера. План - в голове, дневник - брошен после
+второй недели, прогресс - «кажется, есть». Знакомо. MaxFit закрывает эту
+дыру: бот собирает отчёты и фото еды из Telegram, агент каждый вечер
+сводит факты и правит план, а утром в телефон приходит тренировка
+с весами. Пропустили день - остаток недели перестроится под цель,
+а не будет «догоняться».
 
-## What happens without you
+Питание - отдельным контуром. Конструктор собирает меню под вашу норму
+калорий и белка: обычные продукты, разнообразие вместо «гречка и курица»,
+чек-лист покупок по витрине ВкусВилла с реальными ценами.
 
-1. **Collecting.** The Telegram bot takes reports, meal photos and
-   weigh-ins. An Apps Script collector writes everything into a Google
-   Sheet - in your account, not the author's.
-2. **Thinking.** On a schedule, the agent closes out the day, sets its
-   status (done / partial / skipped), rebuilds the rest of the week and
-   generates tomorrow's workout. It only reaches Telegram through an
-   Apps Script sender - the agent itself never sees the bot token.
-3. **Growing.** On Saturdays a trend analyst checks fresh training
-   methods (supersets, drop sets, rest-pause) and fashionable healthy
-   recipes - quesadillas, bowls, avocado toasts. What lands in your plan
-   is verified, at least two "trendy" dishes a week, breakfasts first.
-4. **Eating.** The menu is written two days ahead: a full day for
-   shopping. Yesterday's leftovers get eaten first; the assumed kitchen
-   is ordinary (oven, stove, microwave - need an air fryer, and a stove
-   variant sits right next to it).
+## Что происходит без вашего участия
 
-## Where to start
+1. **Сбор.** Telegram-бот принимает отчёты, фото еды и вес. Apps Script
+   коллектор пишет всё в Google-книгу - в вашем аккаунте, не у автора.
+2. **Мышление.** AI-агент по расписанию сводит день, ставит статус
+   (сделано / частично / пропущено), пересобирает остаток недели,
+   генерирует завтрашнюю тренировку. В Telegram ходит только через
+   отправителя Apps Script - сам агент токена не видит.
+3. **Рост.** По субботам аналитик трендов проверяет свежие методы
+   (суперсеты, дроп-сеты, rest-pause) и модные ПП-рецепты - кесадильи,
+   боулы, авокадо-тосты. В план попадает подтверждённое, минимум два
+   «модных» блюда в неделю - приоритет завтракам.
+4. **Питание.** Меню на послезавтра: целый день на покупки. Остатки
+   со вчера доедаются первыми, техника - обычная (духовка, плита,
+   микроволновка; нужен аэрогриль - рядом будет вариант на плите).
 
-Open `maxfit-box/MaxFitSetup.md` in your AI assistant's project and say
-"настроить MaxFit" (set up MaxFit). The agent introduces itself, asks
-how much hand-holding you want - screen by screen or a plain list of
-steps - picks a scenario (A: already have an agent / B: have a bot and
-a Google Sheet / C: low-code) and walks you through: sheet → service
-account → bot → Apps Script → diagnostics → profile. After that the
-system runs on the `maxfit-box/SKILL.md` protocol.
+## С чего начать
 
-> **Which AI tool works.** Any assistant you can hand project files to,
-   as long as it can run code and reach the internet: Z.ai (GLM),
-   ChatGPT, Claude, Perplexity. There is no separate "MaxFit agent" -
-   the agent is the combination of box protocols in a project plus a
-   calling schedule. Z.ai's free tier covers all three cycles. No
-   scheduler? It works on demand: type "run the maxfit evening cycle"
-   whenever you remember.
+Откройте `maxfit-box/MaxFitSetup.md` в проекте вашего AI-ассистента и
+напишите «настроить MaxFit». Агент представится, спросит, как вам удобнее
+объяснять - по каждому экрану или списком шагов, - подберёт сценарий
+(A: есть агент / B: есть бот и Google-таблица / C: лоу-код) и проведёт
+по наладке: книга → сервис-аккаунт → бот → Apps Script → диагностика →
+профиль. Дальше система работает по протоколу `maxfit-box/SKILL.md`.
 
-## What's in the box
+> **Какой AI-инструмент подойдёт.** Любой ассистент, которому можно
+> положить файлы в проект и который умеет запускать код и ходить в
+> интернет: Z.ai (GLM), ChatGPT, Claude, Perplexity. Отдельного «агента
+> MaxFit» не существует - агентом его делает комбинация «протоколы
+> в проекте + расписание вызовов». На бесплатном тарифе Z.ai хватает
+> на все три цикла. Нет расписания - работает в режиме «по запросу»:
+> написали «запусти maxfit вечерний цикл», когда вспомнили.
 
-| Path | What's there |
+## Что в коробке
+
+| Путь | Что там |
 | --- | --- |
-| `maxfit-box/MaxFitSetup.md` | onboarding: the agent walks you through |
-| `maxfit-box/SKILL.md` | the planner agent's protocol |
-| `maxfit-box/INSTALL.md`, `maxfit-box/QUICKSTART.md` | three setup scenarios / a ~40-minute path |
-| `maxfit-box/appsscript/` | collector v3.1, sender v2, Mini App server v3.2, front end v3.22 |
-| `maxfit-box/config/` | `maxfit_config.template.json` - your ids and keys go here |
-| `maxfit-box/engine/` | `maxfit_engine.py` - the parameterized sheet engine |
-| `maxfit-box/references/` | methodology, message style, experience ledger, trend analyst |
-| `maxfit-box/sheet-templates/` | Google Sheet structure |
-| `maxfit-box/maxfit-box.zip` | the whole kit as an archive |
+| `maxfit-box/MaxFitSetup.md` | онбординг: агент ведёт по шагам |
+| `maxfit-box/SKILL.md` | протокол агента-планировщика |
+| `maxfit-box/INSTALL.md`, `maxfit-box/QUICKSTART.md` | три сценария сборки / путь за ~40 минут |
+| `maxfit-box/appsscript/` | коллектор v3.1, отправитель v2, сервер Mini App v3.2, фронт v3.22 |
+| `maxfit-box/config/` | `maxfit_config.template.json` - сюда вписываются ваши id и ключи |
+| `maxfit-box/engine/` | `maxfit_engine.py` - параметризованный движок книги |
+| `maxfit-box/references/` | методика, стиль сообщений, журнал опыта, аналитик трендов |
+| `maxfit-box/sheet-templates/` | структура Google-книги |
+| `maxfit-box/maxfit-box.zip` | весь комплект архивом |
 
-License: MIT (`LICENSE`). Russian version of this README:
-[README_rus.md](README_rus.md).
+Лицензия: MIT (`LICENSE`).
 
-## If something breaks
+## Если что-то сломалось
 
-The agent's session is gone (fresh sandbox, deleted chat) - the work
-isn't. Move the whole box (or just link this repository) plus `config/`
-with keys and two journals - `CHANGELOG.md` and `references/ledger.md` -
-into the new environment. Tell the agent "restore MaxFit after a crash":
-it reads the journals, runs `engine/maxfit_engine.py status`, checks the
-sheet against reality and reports where you left off. The sheet is the
-source of truth: every meaningful decision lands in its tabs, not in
-the chat.
+Сессия агента потерялась (новая песочница, удалённый чат) - работа не
+теряется. Перенесите в новое окружение коробку целиком (или дайте ссылку
+на этот репозиторий), `config/` с ключами и два журнала: `CHANGELOG.md`
+и `references/ledger.md`. Скажите агенту «восстанови MaxFit после сбоя»:
+он прочитает журналы, запустит `engine/maxfit_engine.py status`, сверит
+книгу с реальностью и доложит, на чём остановились. Книга - источник
+истины: все значимые решения циклы записывают в листы, а не в чат.
 
-## The front-end repository and updates
+## Репозиторий фронта и обновления
 
-If you connect the Telegram Mini App, the agent creates one repository
-in your GitHub to host the front end (GitHub Pages). Why separate:
-Telegram draws a "made in Apps Script" banner over pages hosted there -
-on Pages there is none. The repo is public (that's how Pages works) and
-holds no secrets: the bot token lives in Script Properties, the API is
-PIN-protected. No GitHub account - the Mini App just stays off; the bot
-and the sheet work without it.
+Если подключаете Telegram Mini App, агент создаст в вашем GitHub один
+репозиторий под хостинг фронта (GitHub Pages). Зачем отдельный: Telegram
+показывает плашку «создано в Apps Script» над страницей, hosted там, -
+на Pages её нет. Репозиторий публичный (так работает Pages), секретов
+в нём нет: токен бота живёт в Script Properties, API закрыт PIN-кодом.
+Без GitHub-аккаунта Mini App просто не подключается - бот и книга
+работают и без него.
 
-Updates: the agent compares `version.json` against the author's
-repository, and on a new version asks "a new MaxFit version is out -
-update?" It updates only on your command. What shipped and which manual
-steps are needed - see [RELEASES.md](RELEASES.md) (in Russian).
+Обновления: агент сверяет `version.json` с репозиторием автора, при
+новой версии напоминает «вышла новая версия MaxFit - обновиться?»
+и обновляет только по вашей команде. Что вышло и какие нужны ручные
+действия - в [RELEASES.md](RELEASES.md).

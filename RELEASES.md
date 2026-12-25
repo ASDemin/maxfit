@@ -10,6 +10,65 @@
 > операции» - что пользователь делает руками ДО обновления (если ничего -
 > пишется «нет»), «Служебная информация» - какие файлы менялись (для агента).
 > Обновление - только по команде пользователя.
+> Записи двуязычные: у каждой версии блок «RU.» и блок «EN.» (записи
+> старше 3.16 - только RU). Язык пересказа = язык пользователя:
+> русский → блок «RU.», любой другой → блок «EN.».
+
+## [3.17] - 2026-12-25
+
+**RU.**
+
+**Кратко:** README по умолчанию теперь на русском: README.md - русский,
+README_eng.md - английский, и в корне репозитория, и внутри коробки
+(README_rus.md удалён, чтобы не путаться в трёх файлах). Пресс-релизы
+(этот файл) двуязычные: у каждой версии блок «RU.» и блок «EN.»; агент
+пересказывает релиз на языке пользователя - любой не русский →
+английский. About репозиториев: сначала русский, разделитель « | »,
+затем английский.
+
+**Что нового:**
+- Корневой репо: README.md = русский, README_eng.md = английский.
+- Коробка: добавлен README_eng.md - полный перевод README.md; оба
+  файла в дереве SKILL.md.
+- RELEASES.md: формат «RU./EN.»; EN-блоки добавлены для 3.16 и 3.17.
+- version.json: заметка агенту про выбор языка пересказа.
+- About maxfit и maxfit-app: русский + « | » + английский.
+
+**⚠ Ручные операции:** нет. Обновление необязательно (документация и
+заметки агенту); логика и данные не менялись.
+
+**Служебная информация (агенту):** изменены README.md, README_eng.md
+(новый), README_rus.md (удалён), maxfit-box/README_eng.md (новый),
+maxfit-box/SKILL.md (дерево + правило языка), maxfit-box/version.json
+(3.17), RELEASES.md, CHANGELOG.md, zip. Движок, коллектор, отправитель,
+сервер, фронт - не тронуты; миграции нет.
+
+**EN.**
+
+**In short:** the README is Russian by default now: README.md is the
+Russian one, README_eng.md is the English one - both at the repo root
+and inside the kit (README_rus.md was removed to avoid juggling three
+files). Press releases (this file) are bilingual: every version has an
+«RU.» block and an «EN.» block; the agent retells a release in the
+user's language - anything that is not Russian → English. Repo About
+texts: Russian first, then a « | » separator, then English.
+
+**What's new:**
+- Root repo: README.md = Russian, README_eng.md = English.
+- Kit: README_eng.md added - a full translation of README.md; both
+  files are in the SKILL.md tree.
+- RELEASES.md: the «RU./EN.» format; EN blocks added for 3.16 and 3.17.
+- version.json: a note for agents about the retelling language.
+- About of maxfit and maxfit-app: Russian + « | » + English.
+
+**Manual operations:** none. The update is optional (docs and agent
+notes); logic and data untouched.
+
+**Service info:** changed README.md, README_eng.md (new), README_rus.md
+(removed), maxfit-box/README_eng.md (new), maxfit-box/SKILL.md (tree +
+language rule), maxfit-box/version.json (3.17), RELEASES.md,
+CHANGELOG.md, zip. Engine, collector, sender, server, front - untouched;
+no migration.
 
 ## [3.16] - 2026-12-25
 
@@ -50,6 +109,40 @@ appsscript/maxfit-miniapp.html (фронт v3.23), version.json (3.16),
 CHANGELOG.md, maxfit-box.zip. Движок, коллектор, отправитель, сервер
 .gs - без изменений логики (только типографика в комментариях);
 миграция данных не нужна.
+
+**EN.**
+
+**In short:** the kit now speaks like a human - for good. Everything you
+see (bot messages, plans, reports, Mini App captions) is written per one
+rulebook: the «khuli» rules (first line = the point, conversational
+«you», concrete details, no officialese or AI slop) plus human-scope
+(start where something changes; exact details; no chewed-up morals at
+the end; numbers only from the sheet). The rulebook is wired into the
+agent protocol (references/style.md) and is on by default - you enable
+nothing. Typography: all long dashes in kit files and Mini App screens
+are replaced with a plain hyphen. Front v3.23 is typography only, no
+logic changes. A duplicate step 4a was removed from the protocol: the
+meal plan was described twice («for tomorrow» and «for the day after
+tomorrow») - only the D+2 horizon remains.
+
+**What's new:**
+- references/style.md: a «Text quality» section - khuli rules +
+  human-scope + long dashes banned; covers all user-facing text.
+- SKILL.md: a direct «all text per style.md» wiring; step 4a
+  deduplicated.
+- Front v3.23: hyphens instead of long dashes in on-screen strings.
+- All kit files: the same hyphen (1759 replacements, zero left).
+
+**Fixed:** duplicate step 4a in SKILL.md (contradictory meal horizons).
+
+**Manual operations:** if your front end is on GitHub Pages - replace
+index.html with the file from the kit (appsscript/maxfit-miniapp.html)
+and optionally update the cache-buster in the bot link to ?v=323 (not
+required: Pages serves the fresh file anyway). If your front end is in
+Apps Script - replace the project's HTML file. Logic and data unchanged,
+no migration. The update is optional: staying on 3.15 is fine.
+
+**Service info:** see the RU block above - the same file list applies.
 
 ## [3.15] - 2026-12-25
 
