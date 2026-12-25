@@ -1,12 +1,14 @@
 /**
- * MaxFitMiniApp.gs v3.2 - сервер Telegram Mini App (коробка v3.15).
+ * MaxFitMiniApp.gs v3.2 - сервер Telegram Mini App (коробка v3.18).
  * Наследует v3.1 (код первого входа ботом, смена PIN) + патчи живой версии:
  * - v3.15: fn=avatar - фото профиля атлета из Telegram;
  * - v3.16: kind=meal_rate - отзыв 👍/👎 + комментарий по блюду (meal_plan F,G),
  *          mealPlan читается с 7 колонками;
  * - v3.20: КРИТИЧЕСКИЙ ФИКС - workouts читается с 7 колонками (имена
  *          упражнений доезжали до клиента пустыми → «всё красное»);
- *          7 колонок и у meal_plan (rating/feedback).
+ *          7 колонок и у meal_plan (rating/feedback);
+ * - v3.24 (коробка v3.18): mealPlan читается с 8 колонками - H:recipe,
+ *          пошаговый рецепт блюда для Mini App («Как готовить»).
  * Деплой: заменить ЦЕЛИКОМ код файла в Apps Script → Сохранить →
  * Управление развертываниями → Изменить → Новая версия → Развернуть.
  * URL /exec НЕ меняется.
@@ -68,8 +70,9 @@ function installMaxFitMiniApp() {
   }
   if (!ss.getSheetByName('meal_plan')) { // v3.12: план питания (агент пишет вечером)
     var m = ss.insertSheet('meal_plan');
-    m.getRange(1, 1, 1, 7).setValues([[
-      'date', 'meal', 'text', 'products', 'checked', 'rating', 'feedback']]); // v3.16: F,G
+    m.getRange(1, 1, 1, 8).setValues([[
+      'date', 'meal', 'text', 'products', 'checked', 'rating', 'feedback',
+      'recipe']]); // v3.16: F,G; v3.18: H=recipe (пошаговый рецепт)
     m.setFrozenRows(1);
     created.push('meal_plan');
   }
@@ -223,7 +226,7 @@ function readAll_(ss) {
     venues: sheetRows_(ss, 'venues', 5),
     gym: sheetRows_(ss, 'gym_inventory', 6).slice(-10),
     food: sheetRows_(ss, 'food_log', 10).slice(-40),
-    mealPlan: sheetRows_(ss, 'meal_plan', 7), // v3.16: F=rating, G=feedback (7 колонок)
+    mealPlan: sheetRows_(ss, 'meal_plan', 8), // v3.18: H=recipe (8 колонок); v3.16: F,G
     history: history,
     workoutTexts: workoutTexts,
     todayText: todayText,

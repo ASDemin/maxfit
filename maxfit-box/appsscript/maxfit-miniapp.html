@@ -22,6 +22,7 @@
     --danger: var(--tg-theme-destructive-text-color, #e53935);
     --ok: #31d158;
     --tertiary: #f4f4f7;
+    --step-n: rgba(120,120,128,.18);
     --divider: rgba(0,0,0,.15);
     --outline: rgba(0,0,0,.05);
     --secondary-fill: rgba(67,120,255,.1);
@@ -42,6 +43,7 @@
     --danger: var(--tg-theme-destructive-text-color, #e53935);
     --ok: #32e55e;
     --tertiary: #2a2a2a;
+    --step-n: rgba(120,120,128,.3);
     --divider: rgba(255,255,255,.05);
     --outline: rgba(255,255,255,.1);
     --secondary-fill: rgba(41,144,255,.15);
@@ -168,6 +170,17 @@
     flex: 0 0 auto; accent-color: var(--ok); }
   .buy-row span { flex: 1; min-width: 0; word-break: break-word;
     font-size: 15px; line-height: 20px; }
+
+  /* v3.24: шаги рецепта «Как готовить» - нумерация кружком + текст */
+  .r-step { display: flex; align-items: flex-start; gap: 10px;
+    padding: 7px 10px; margin: 0 0 4px; border-radius: 8px;
+    background: var(--tertiary); }
+  .r-step .r-n { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px;
+    border-radius: 50%; background: var(--step-n);
+    color: var(--hint); font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; }
+  .r-step .r-t { flex: 1; min-width: 0; word-break: break-word;
+    font-size: 15px; line-height: 21px; color: var(--text); }
 
   /* v3.20: сегмент-переключатель Сегодня/Завтра в Питании */
   .seg { display: flex; gap: 6px; padding: 4px; margin: 0 0 12px;
@@ -357,6 +370,9 @@
  * TelegramUI 2.1.13: тема читается из Telegram themeParams (не хардкод),
  * 8-сетка, тач ≥44px, табы внизу, Peak-End («Тренировка закрыта»),
  * empty-стейты с CTA, крупные числа - tabular-nums.
+ * v3.24 (26.12, владелец): «Как готовить» - пошаговый рецепт в развороте
+ * блюда (после состава, перед покупками): нумерованные шаги из новой
+ * колонки H meal_plan; старый .gs (7 колонок) - блока нет, без ошибок.
  * v3.23 (25.12, вечер): типографика - все длинные тире заменены на
  * дефис в строках и комментариях (правило владельца: только короткое
  * тире во всём, что видит пользователь); логика не менялась.
@@ -1440,6 +1456,12 @@ function mealCardHtml(d, iso, mealKey, r, mealName, singleList) {
       return x.replace(/^\[[x ]\]\s*/i, '').trim();
     }).filter(Boolean);
   }
+  // v3.24: пошаговый рецепт - колонка H meal_plan (8-я); строки старого
+  // .gs (7 колонок) дают r[7] === undefined - блока просто не будет.
+  // Свой номер шага («1. », «2)») срезается: нумерация в кружке у фронта
+  var rsteps = String(r[7] || '').split('\n').map(function (x) {
+    return x.trim().replace(/^\d+[.)]\s*/, '');
+  }).filter(Boolean);
   return '<div class="meal' + (open ? ' open' : '') + '" id="meal_' + mealKey + '">' +
     '<div class="meal-head" onclick="mealOpen(\'' + key + '\')">' +
     '<span class="meal-thumb">' + emoji + '</span>' +
@@ -1458,6 +1480,14 @@ function mealCardHtml(d, iso, mealKey, r, mealName, singleList) {
       items.map(function (it) {
         return '<div class="meal-row"><span class="mn">' + esc(it.name) + '</span>' +
           (it.g ? '<span class="mv">' + esc(it.g) + '</span>' : '') + '</div>';
+      }).join('') : '') +
+    // v3.24: «Как готовить» - после состава (что за продукты), перед
+    // покупками (что взять в магазине): прочитал состав → как сделать
+    (rsteps.length ?
+      '<div class="cap" style="margin:8px 0 6px">👩‍🍳 Как готовить:</div>' +
+      rsteps.map(function (st, i) {
+        return '<div class="r-step"><span class="r-n">' + (i + 1) + '</span>' +
+          '<span class="r-t">' + esc(st) + '</span></div>';
       }).join('') : '') +
     (plist.length ?
       '<div class="cap" style="margin:8px 0 6px">🛒 Что купить' + (singleList ? ' на день:' : ' для этого блюда:') + '</div>' +

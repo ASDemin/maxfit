@@ -88,16 +88,18 @@ environment in a chain, every step is confirmed before the next one:
 - "The goal matters more than the plan": missed days are not "caught
   up", the rest of the week is rebuilt toward the final goals.
 
-## Nutrition - a constructor (not a personal dietitian)
+## Nutrition constructor
 
-MaxFit is not a personal diet but a **healthy-eating constructor**: the
+MaxFit is also a **healthy-eating constructor**: the
 agent assembles a breakfast/lunch/dinner plan for your goal (calories /
 protein) while respecting yesterday's leftovers, variety (no "porridge
 every day") and default appliances (microwave + oven + stove/frying
 pan; if a dish needs a multi-cooker or air fryer - a variant for regular
-appliances sits right next to it).
+appliances sits right next to it). Every dish carries a
+step-by-step recipe in the Mini App: ingredients, then "How to cook"
+with numbered steps, temperatures and timings.
 
-### Delivery store (MCP)
+### Store
 
 The kit connects to the VkusVill storefront through the official MCP
 server (`https://mcp.vkusvill.ru/mcp`): the nutrition constructor sees

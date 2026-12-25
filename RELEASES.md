@@ -14,6 +14,94 @@
 > старше 3.16 - только RU). Язык пересказа = язык пользователя:
 > русский → блок «RU.», любой другой → блок «EN.».
 
+## [3.18] - 2026-12-26
+
+**RU.**
+
+**Кратко:** у каждого блюда в Питании теперь есть пошаговый рецепт.
+Раньше разворот показывал состав («омлет из 3 яиц, шпинат») и ккал, но
+не отвечал на главный вопрос - что ДЕЛАТЬ с продуктами. Теперь в
+развороте блюда блок «Как готовить»: 3-6 нумерованных шагов с
+конкретикой (температура, время, огонь). Порядок: состав → рецепт →
+чек-лист покупок. Рецепты пишет вечерний цикл агента вместе с меню -
+вам ничего включать не нужно. Бонус: README коробки приглажен
+(«Конструктор питания», «Магазин» - правки владельца) и то же на
+английском.
+
+**Что нового:**
+- meal_plan: колонка H `recipe` - пошаговый рецепт каждого блюда.
+- Протокол (SKILL.md 4a): рецепт обязателен для каждого блюда, 3-6
+  шагов, техника - дефолтная (духовка/плита/микроволновка).
+- Сервер (maxfit-miniapp.gs v3.24): mealPlan отдаётся с 8 колонками.
+- Фронт (maxfit-miniapp.html v3.24): блок «Как готовить» с нумерацией
+  в кружках; свой номер строки («1. ») срезается; старый сервер
+  (7 колонок) - блока нет, ошибок нет.
+
+**⚠ Ручные операции:** ДВЕ, обе обязательны для работы рецептов.
+1. Замените код Apps Script файлом из коробки (appsscript/maxfit-miniapp.gs)
+   → Сохранить → Управление развертываниями → Изменить → Новая версия →
+   Развернуть (URL /exec не меняется). Без этого сервер не отдаст
+   колонку H. 2. Если фронт у вас на GitHub Pages - замените index.html
+   файлом appsscript/maxfit-miniapp.html (кэш Pages до 10 минут); если
+   фронт в Apps Script - замените HTML-файл проекта тем же файлом.
+   Логика и данные не менялись, миграция не нужна. Можно остаться на
+   3.17 - просто рецептов не будет видно.
+
+**Служебная информация (агенту):** изменены maxfit-box/SKILL.md (4a),
+maxfit-box/sheet-templates/STRUCTURE.md (meal_plan H),
+maxfit-box/appsscript/maxfit-miniapp.gs (v3.24: 8 колонок),
+maxfit-box/appsscript/maxfit-miniapp.html (v3.24: блок рецепта),
+maxfit-box/README.md, maxfit-box/README_eng.md, maxfit-box/CHANGELOG.md,
+maxfit-box/version.json (3.18), maxfit-box/maxfit-box.zip. При
+обновлении сервера: НОВОЕ развертывание Apps Script обязательно
+(правка кода ≠ обновление /exec); лист meal_plan у существующих
+инсталляций расширять не нужно - getRange читает H и на 7-колоночной
+сетке пустым, но для записи агенту следует расширить сетку до 8
+(Формат → столбцы, или движок сам при первой записи).
+
+**EN.**
+
+**In short:** every dish in Nutrition now has a step-by-step recipe.
+The dish card used to show ingredients ("3-egg omelet, spinach") and
+calories but never answered the real question - what to DO with the
+food. Now the expanded dish has a "How to cook" block: 3-6 numbered
+steps with specifics (temperature, time, heat). Order: ingredients →
+recipe → shopping checklist. The evening agent cycle writes the
+recipes along with the menu - you enable nothing. Bonus: the kit README
+was smoothed over («Nutrition constructor», «Store» - owner's edits)
+and the same in English.
+
+**What's new:**
+- meal_plan: column H `recipe` - a step-by-step recipe per dish.
+- Protocol (SKILL.md 4a): the recipe is mandatory for every dish, 3-6
+  steps, default appliances (oven/stove/microwave).
+- Server (maxfit-miniapp.gs v3.24): mealPlan is served with 8 columns.
+- Front (maxfit-miniapp.html v3.24): a "How to cook" block with
+  circled step numbers; a step's own «1. » prefix is stripped; the old
+  server (7 columns) - no block, no errors.
+
+**Manual operations:** TWO, both required for recipes to work.
+1. Replace the Apps Script code with the kit file
+   (appsscript/maxfit-miniapp.gs) → Save → Manage deployments → Edit →
+   New version → Deploy (the /exec URL does not change). Without this
+   the server will not serve column H. 2. If your front end is on
+   GitHub Pages - replace index.html with appsscript/maxfit-miniapp.html
+   (Pages cache up to 10 minutes); if the front end is in Apps Script -
+   replace the project's HTML file with the same file. Logic and data
+   unchanged, no migration. Staying on 3.17 is fine - you just will
+   not see recipes.
+
+**Service info:** changed maxfit-box/SKILL.md (4a),
+maxfit-box/sheet-templates/STRUCTURE.md (meal_plan H),
+maxfit-box/appsscript/maxfit-miniapp.gs (v3.24: 8 columns),
+maxfit-box/appsscript/maxfit-miniapp.html (v3.24: recipe block),
+maxfit-box/README.md, maxfit-box/README_eng.md, maxfit-box/CHANGELOG.md,
+maxfit-box/version.json (3.18), maxfit-box/maxfit-box.zip. When
+updating the server: a NEW Apps Script deployment is mandatory (editing
+code ≠ updating /exec); no need to widen the meal_plan sheet for
+reading - but the agent should extend the grid to 8 columns before its
+first write (Format → columns, or the engine does it on first write).
+
 ## [3.17] - 2026-12-25
 
 **RU.**
