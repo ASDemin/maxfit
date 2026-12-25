@@ -1,33 +1,16 @@
 /**
- * MaxFitMiniApp.gs v3.1 — сервер Telegram Mini App (коробка v3.5).
- *
- * ЧТО НОВОГО В v3.1 (против v3):
- * - Код первого входа отправляется ПРЯМО БОТОМ сразу при запуске
- *   installMaxFitMiniApp: токен и chat_id уже в этом проекте Apps Script
- *   (MAXFIT_TELEGRAM_TOKEN + MAXFIT_CONFIG) — сообщение с кодом приходит в
- *   Telegram за секунды, без очереди outbox и окон отправителя 09:00/22:30
- *   (kind=miniapp_pin отправитель не признаёт — эта дорога закрыта).
- * - Если в Properties остался код НЕ из 4 цифр (шестизначный от v2) и PIN
- *   ещё не меняли — генерируется новый 4-значный и присылается сообщением.
- * - Вход: fn='auth' со стартовым PIN; пока PIN стартовый (stage=initial),
- *   API требует смену (MUST_CHANGE_PIN); set-pin сохраняет свой PIN (4
- *   цифры) и переводит stage в custom. Дальше автологин в приложении.
- * - API питания: read → food_log (история) + таргеты (kcal_target /
- *   protein_target) из state; write kind=meal — приём пищи/фото блюда
- *   (агент вечером уточнит оценки; Mini App ккал не считает и не выдумывает).
- * - state.miniapp_api_url — адрес деплоя /exec для клиента с GitHub Pages.
- *
- * УСТАНОВКА (3 шага):
- * 1. Apps Script: MaxFitMiniApp.gs ← этот код (заменить ЦЕЛИКОМ); HTML-файл
- *    «MaxFitMiniAppIndex» ← maxfit-miniapp.html из коробки (сохранить).
- * 2. Запусти installMaxFitMiniApp — сообщение с кодом первого входа придёт
- *    ботом сразу. Открой Mini App, введи код, придумай свой PIN (4 цифры).
- * 3. Deploy → New deployment → Web app: Execute as: Me; Who has access:
- *    Anyone with the link. URL (…/exec) пришли агенту — он сам впишет его в
- *    config.json на GitHub Pages и в state.miniapp_api_url. Menu Button
- *    бота ← https://<user>.github.io/maxfit-app/ (без Google-плашки).
+ * MaxFitMiniApp.gs v3.2 — сервер Telegram Mini App (коробка v3.15).
+ * Наследует v3.1 (код первого входа ботом, смена PIN) + патчи живой версии:
+ * - v3.15: fn=avatar — фото профиля атлета из Telegram;
+ * - v3.16: kind=meal_rate — отзыв 👍/👎 + комментарий по блюду (meal_plan F,G),
+ *          mealPlan читается с 7 колонками;
+ * - v3.20: КРИТИЧЕСКИЙ ФИКС — workouts читается с 7 колонками (имена
+ *          упражнений доезжали до клиента пустыми → «всё красное»);
+ *          7 колонок и у meal_plan (rating/feedback).
+ * Деплой: заменить ЦЕЛИКОМ код файла в Apps Script → Сохранить →
+ * Управление развертываниями → Изменить → Новая версия → Развернуть.
+ * URL /exec НЕ меняется.
  */
-
 var MAXFIT_MINIAPP = {
   spreadsheetId: '',          // пусто = взять из MAXFIT_CONFIG коллектора
   photoFolderName: 'MaxFitPhotos',
@@ -85,8 +68,8 @@ function installMaxFitMiniApp() {
   }
   if (!ss.getSheetByName('meal_plan')) { // v3.12: план питания (агент пишет вечером)
     var m = ss.insertSheet('meal_plan');
-    m.getRange(1, 1, 1, 5).setValues([[
-      'date', 'meal', 'text', 'products', 'checked']]);
+    m.getRange(1, 1, 1, 7).setValues([[
+      'date', 'meal', 'text', 'products', 'checked', 'rating', 'feedback']]); // v3.16: F,G
     m.setFrozenRows(1);
     created.push('meal_plan');
   }
@@ -163,6 +146,7 @@ function maxfitMiniAppApi(reqJson) {
     var ss = SpreadsheetApp.openById(maxfitSid_());
     if (req.fn === 'read') return JSON.stringify({ok: true, data: readAll_(ss)});
     if (req.fn === 'write') return JSON.stringify(write_(ss, req.payload || {}));
+    if (req.fn === 'avatar') return JSON.stringify(avatar_(ss)); // v3.15: фото профиля из Telegram
     return JSON.stringify({ok: false, reason: 'UNKNOWN_FN'});
   } catch (err) {
     return JSON.stringify({ok: false, reason: String(err && err.message || err)});
@@ -206,7 +190,9 @@ function readAll_(ss) {
     if (!todayText && d === today && outbox[i][1] === 'workout') todayText = outbox[i][4];
     if (!tomorrowText && d > today && outbox[i][1] === 'workout') tomorrowText = outbox[i][4];
   }
-  var workouts = sheetRows_(ss, 'workouts', 3);
+  // v3.20: 7 колонок — имя упражнения/сеты/повторы/вес нужны истории дня
+  // (3 колонки = [зал, группа, null×4] — корень «всё красное» в v3.19)
+  var workouts = sheetRows_(ss, 'workouts', 7);
   // history: iso → [{gym, group, exercise, sets, reps, weight}] для «открыть день»
   var history = {};
   workouts.forEach(function (r) {
@@ -237,7 +223,7 @@ function readAll_(ss) {
     venues: sheetRows_(ss, 'venues', 5),
     gym: sheetRows_(ss, 'gym_inventory', 6).slice(-10),
     food: sheetRows_(ss, 'food_log', 10).slice(-40),
-    mealPlan: sheetRows_(ss, 'meal_plan', 5),
+    mealPlan: sheetRows_(ss, 'meal_plan', 7), // v3.16: F=rating, G=feedback (7 колонок)
     history: history,
     workoutTexts: workoutTexts,
     todayText: todayText,
@@ -259,6 +245,7 @@ function write_(ss, p) {
   if (p.kind === 'meal') return writeMeal_(ss, p);
   if (p.kind === 'meal_delete') return deleteMeal_(ss, p.id || '');
   if (p.kind === 'meal_check') return writeMealCheck_(ss, p);
+  if (p.kind === 'meal_rate') return writeMealRate_(ss, p); // v3.16: 👍/👎 по блюду
   return {ok: false, reason: 'UNKNOWN_KIND: ' + p.kind};
 }
 
@@ -353,6 +340,60 @@ function writeMealCheck_(ss, p) {
     }
   }
   return {ok: false, reason: 'план на дату не найден'};
+}
+
+// v3.16: отзыв по блюду плана — 👍/👎 + комментарий в meal_plan (F, G)
+function writeMealRate_(ss, p) {
+  var sh = ss.getSheetByName('meal_plan');
+  if (!sh) return {ok: false, reason: 'нет листа meal_plan'};
+  var date = String(p.date || '').slice(0, 10);
+  var meal = String(p.meal || '');
+  var vals = sh.getDataRange().getValues();
+  for (var i = vals.length - 1; i >= 1; i--) {
+    var d0 = vals[i][0], dd = (d0 instanceof Date) ? Utilities.formatDate(d0, MAXFIT_MINIAPP.tz, 'yyyy-MM-dd') : String(d0);
+    if (dd === date && String(vals[i][1] || '').trim() === meal) {
+      if (p.rating) sh.getRange(i + 1, 6).setValue(p.rating);
+      if (p.feedback) sh.getRange(i + 1, 7).setValue(String(p.feedback).slice(0, 300));
+      return {ok: true};
+    }
+  }
+  return {ok: false, reason: 'блюдо не найдено в плане'};
+}
+
+// v3.15: фото профиля атлета из Telegram (getUserPhotos → base64), для аватара Mini App
+function avatar_(ss) {
+  try {
+    var token = (PropertiesService.getScriptProperties()
+      .getProperty('MAXFIT_TELEGRAM_TOKEN') || '').trim();
+    if (!token) return {ok: false, reason: 'нет MAXFIT_TELEGRAM_TOKEN'};
+    var chatId;
+    try { chatId = MAXFIT_CONFIG.chatId; } catch (e) { chatId = ''; }
+    if (!chatId) return {ok: false, reason: 'нет MAXFIT_CONFIG.chatId'};
+    var resp = UrlFetchApp.fetch(
+      'https://api.telegram.org/bot' + token + '/getUserProfilePhotos?user_id=' + chatId + '&limit=1',
+      {muteHttpExceptions: true});
+    var body;
+    try { body = JSON.parse(resp.getContentText()); } catch (e) { body = null; }
+    if (resp.getResponseCode() !== 200 || !body || !body.ok) {
+      return {ok: false, reason: 'getUserProfilePhotos: ' + resp.getResponseCode()};
+    }
+    var photos = body.result && body.result.photos || [];
+    if (!photos.length) return {ok: false, reason: 'фото в Telegram нет'};
+    var fileId = photos[0][photos[0].length - 1].file_id; // самое крупное
+    var fresp = UrlFetchApp.fetch(
+      'https://api.telegram.org/bot' + token + '/getFile?file_id=' + fileId,
+      {muteHttpExceptions: true});
+    var fbody;
+    try { fbody = JSON.parse(fresp.getContentText()); } catch (e) { fbody = null; }
+    if (!fbody || !fbody.ok) return {ok: false, reason: 'getFile не удался'};
+    var data = UrlFetchApp.fetch(
+      'https://api.telegram.org/file/bot' + token + '/' + fbody.result.file_path)
+      .getBlob().getBytes();
+    return {ok: true, photo: Utilities.base64Encode(data),
+      mime: fbody.result.file_path.indexOf('.png') >= 0 ? 'image/png' : 'image/jpeg'};
+  } catch (err) {
+    return {ok: false, reason: String(err && err.message || err)};
+  }
 }
 
 function deleteMeal_(ss, id) {

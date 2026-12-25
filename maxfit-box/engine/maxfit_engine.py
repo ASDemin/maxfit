@@ -271,6 +271,14 @@ def gather_evening(sh):
     since = (datetime.now(MSK) - timedelta(days=7)).strftime("%Y-%m-%d")
     recent_facts = [r for r in wo[1:] if r[0] >= since]
     state = dict(_vals(sh, "state", "A1:B")[1:])
+    # пул модных рецептов для меню D+2: только неиспользованные (used_dates пуст)
+    try:
+        ri = _vals(sh, "recipe_ideas", "A1:J")
+        recipe_pool = [{"meal": r[1], "name": r[2], "text": r[3], "ingredients": r[4],
+                        "kcal": r[5], "protein": r[6], "source": r[8]}
+                       for r in ri[1:] if len(r) > 2 and r[2] and not (len(r) > 9 and str(r[9]).strip())]
+    except gspread.WorksheetNotFound:
+        recipe_pool = []
     # exercise_index: filter by tomorrow's gym + banned
     gym_tomorrow = state.get("current_gym_week", "")
     ei = _vals(sh, "exercise_index", "A1:I")
@@ -285,6 +293,7 @@ def gather_evening(sh):
             "daily_log_today": dl_today, "recent_facts": recent_facts,
             "food_log_today": food_today,
             "state": state, "exercise_index": ex_idx,
+            "recipe_pool": recipe_pool,
             # профиль программы: цель → активность → история (веса/повторы брать отсюда)
             "training_profile": training_profile(sh, today=today, group=group_tomorrow)}
 
@@ -616,6 +625,123 @@ def rebuild_week_plan(sh, rows):
     return {"updated": updated}
 
 # ---------------------------------------------------------------- write dispatcher
+# ---------------------------------------------------------------- trends & recipes
+TREND_HEADERS = ["added_at", "method", "description", "source_url", "source_title",
+                 "checked", "evidence", "status", "goal_fit", "applied_at", "applied_in", "review_note"]
+RECIPE_HEADERS = ["added_at", "meal", "name", "text", "ingredients",
+                  "kcal", "protein", "source_url", "source_name", "used_dates"]
+
+def gather_trends(sh):
+    """Контекст аналитика трендов: состояние, цель, применённое, кандидаты, пул рецептов."""
+    today = today_msk()
+    state = dict(_vals(sh, "state", "A1:B")[1:])
+    try:
+        goals = _vals(sh, "цели", "A1:F")[:8]
+    except gspread.WorksheetNotFound:
+        goals = []
+    try:
+        tr = _vals(sh, "trend_research", "A1:L")
+        trends = [r for r in tr[1:] if r and r[0]]
+    except gspread.WorksheetNotFound:
+        trends = []
+    try:
+        ri = _vals(sh, "recipe_ideas", "A1:J")
+        recipes = [r for r in ri[1:] if r and r[0]]
+    except gspread.WorksheetNotFound:
+        recipes = []
+    return {"today": today, "state": state, "goals": goals,
+            "trend_research": trends, "recipe_ideas": recipes,
+            "training_profile": training_profile(sh, today=today)}
+
+def ensure_trend_research(sh):
+    try:
+        return sh.worksheet("trend_research")
+    except Exception:
+        ws = sh.add_worksheet("trend_research", rows=200, cols=12)
+        ws.append_row(TREND_HEADERS, value_input_option="USER_ENTERED")
+        return ws
+
+def append_trend_rows(sh, rows):
+    """Кандидаты трендов; дубликат method+source_url пропускается.
+    row: dict(method, description, source_url, source_title, checked, evidence,
+    status, goal_fit, review_note)."""
+    ws = ensure_trend_research(sh)
+    vals = ws.get_values("A2:L")
+    seen = {(str(r[1]).strip(), str(r[3]).strip()) for r in vals if len(r) > 3 and str(r[1]).strip()}
+    out = []
+    for r in rows:
+        key = (str(r.get("method", "")).strip(), str(r.get("source_url", "")).strip())
+        if key in seen or not key[0]:
+            out.append({"method": r.get("method"), "skipped": "duplicate"})
+            continue
+        ws.append_row([today_msk(), r.get("method", ""), r.get("description", ""),
+                       r.get("source_url", ""), r.get("source_title", ""),
+                       r.get("checked", today_msk()), r.get("evidence", ""),
+                       r.get("status", "candidate"), r.get("goal_fit", ""),
+                       r.get("applied_at", ""), r.get("applied_in", ""), r.get("review_note", "")],
+                      value_input_option="USER_ENTERED", insert_data_option="INSERT_ROWS")
+        seen.add(key)
+        out.append({"method": r.get("method"), "ok": True, "status": r.get("status", "candidate")})
+    return out
+
+def update_trend_status(sh, method, status, review_note=None, applied_at=None, applied_in=None):
+    """Перевод статуса строки тренда по имени метода."""
+    ws = ensure_trend_research(sh)
+    vals = ws.get_values("A2:L")
+    for i, r in enumerate(vals, start=2):
+        if len(r) > 1 and str(r[1]).strip() == str(method).strip():
+            ws.update_cell(i, 8, status)
+            if review_note is not None:
+                ws.update_cell(i, 12, review_note)
+            if applied_at is not None:
+                ws.update_cell(i, 10, applied_at)
+            if applied_in is not None:
+                ws.update_cell(i, 11, applied_in)
+            return {"method": method, "status": status, "row": i}
+    return {"method": method, "error": "not found"}
+
+def ensure_recipe_ideas(sh):
+    try:
+        return sh.worksheet("recipe_ideas")
+    except Exception:
+        ws = sh.add_worksheet("recipe_ideas", rows=100, cols=10)
+        ws.append_row(RECIPE_HEADERS, value_input_option="USER_ENTERED")
+        return ws
+
+def append_recipe_rows(sh, rows):
+    """Модные рецепты в пул; дубликат name+source_url пропускается.
+    row: dict(meal, name, text, ingredients, kcal, protein, source_url, source_name)."""
+    ws = ensure_recipe_ideas(sh)
+    vals = ws.get_values("A2:J")
+    seen = {(str(r[2]).strip(), str(r[7]).strip()) for r in vals if len(r) > 7 and str(r[2]).strip()}
+    out = []
+    for r in rows:
+        key = (str(r.get("name", "")).strip(), str(r.get("source_url", "")).strip())
+        if key in seen or not key[0]:
+            out.append({"name": r.get("name"), "skipped": "duplicate"})
+            continue
+        ws.append_row([today_msk(), r.get("meal", ""), r.get("name", ""), r.get("text", ""),
+                       r.get("ingredients", ""), str(r.get("kcal", "")), str(r.get("protein", "")),
+                       r.get("source_url", ""), r.get("source_name", ""), r.get("used_dates", "")],
+                      value_input_option="USER_ENTERED", insert_data_option="INSERT_ROWS")
+        seen.add(key)
+        out.append({"name": r.get("name"), "ok": True})
+    return out
+
+def mark_recipe_used(sh, name, date):
+    """Дописывает дату использования в used_dates рецепта (колонка J)."""
+    ws = ensure_recipe_ideas(sh)
+    vals = ws.get_values("A2:J")
+    for i, r in enumerate(vals, start=2):
+        if len(r) > 2 and str(r[2]).strip() == str(name).strip():
+            used = str(r[9]) if len(r) > 9 and str(r[9]).strip() else ""
+            dates = [d for d in used.split(",") if d.strip()]
+            if date not in dates:
+                dates.append(date)
+                ws.update_cell(i, 10, ",".join(dates))
+            return {"name": name, "used_dates": ",".join(dates), "row": i}
+    return {"name": name, "error": "not found"}
+
 def apply_writes(sh, spec):
     """spec: dict with optional keys: mark_processed, plan_status, daily_log, workouts_facts,
     outbox_job(s), outbox_text_updates, weekly_summary_row/update, next_week_plan,
@@ -664,6 +790,18 @@ def apply_writes(sh, spec):
         report["rebuild_week"] = rebuild_week_plan(sh, spec["rebuild_week"])
     if "food_log_rows" in spec:
         report["food_log"] = append_food_log(sh, spec["food_log_rows"])
+    if "trend_candidates" in spec:
+        report["trend_candidates"] = append_trend_rows(sh, spec["trend_candidates"])
+    if "trend_status_updates" in spec:
+        report["trend_status_updates"] = [
+            update_trend_status(sh, u["method"], u.get("status", ""), u.get("review_note"),
+                                u.get("applied_at"), u.get("applied_in"))
+            for u in spec["trend_status_updates"]]
+    if "recipe_rows" in spec:
+        report["recipe_rows"] = append_recipe_rows(sh, spec["recipe_rows"])
+    if "recipe_used" in spec:
+        ru = spec["recipe_used"]
+        report["recipe_used"] = mark_recipe_used(sh, ru["name"], ru.get("date", today_msk()))
     if "credits_event" in spec:
         report["credits"] = append_credits(sh, spec["credits_event"]["event"], spec["credits_event"]["credits"])
     return report
@@ -737,6 +875,8 @@ def main():
         print(json.dumps(gather_evening(sh), ensure_ascii=False, indent=2))
     elif mode == "gather_weekly":
         print(json.dumps(gather_weekly(sh), ensure_ascii=False, indent=2))
+    elif mode == "gather_trends":
+        print(json.dumps(gather_trends(sh), ensure_ascii=False, indent=2))
     elif mode == "audit":
         print(json.dumps(audit_book(sh), ensure_ascii=False, indent=2))
     elif mode == "food_test":

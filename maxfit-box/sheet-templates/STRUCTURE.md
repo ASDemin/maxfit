@@ -30,6 +30,18 @@
   цикл). Статусы candidate/verified/rejected/implemented/retired; лист
   создаёт движок автоматически
 
+- **recipe_ideas** (A:added_at, B:meal, C:name, D:text, E:ingredients,
+  F:kcal, G:protein, H:source_url, I:source_name, J:used_dates): пул модных
+  ПП-рецептов (кесадильи, боулы, авокадо-тосты…) от аналитика трендов.
+  meal = breakfast (приоритет) / dinner / lunch; text — готовая строка для
+  meal_plan с граммами и «(~N ккал, Б Nг)»; used_dates заполняет вечерний
+  цикл при включении в меню (минимум 2 блюда в неделю). Лист создаёт
+  движок автоматически
+- **meal_plan** (A:date, B:meal, C:text, D:products, E:checked, F:rating,
+  G:feedback): меню на послезавтра (D+2) пишет вечерний цикл; products —
+  чек-лист покупок «[ ] продукт N г»; rating/feedback — 👍/👎 из Mini App.
+  meal = breakfast/lunch/dinner/soup (суп — на субботу)
+
 ## История
 
 - **workouts** (A:date, B:gym, C:muscle_group, D:exercise, E:sets, F:reps,
