@@ -891,7 +891,7 @@ function factDone_(reps, weight) {
   if (/сделано|выполнено|сделал/.test(s2)) return true;
   if (/не сделал|не выполнил|fail/.test(s2)) return false;
   if (/^\d+([\.,]\d+)?$/.test(s2.trim())) return true;   // «10», «12.5» - повторы
-  if (/^\d+\s*[--]\s*\d+/.test(s2.trim())) return true;  // «40-40-30»
+  if (/^\d+\s*[-]\s*\d+/.test(s2.trim())) return true;  // «40-40-30»
   if (/мин|сек/.test(s2)) return true;                       // «7 мин», «20 сек»
   return false;
 }
@@ -1378,7 +1378,7 @@ function mealKbju_(text) {
   var out = {};
   var m = /~?\s*(\d{3,4})\s*ккал/i.exec(String(text || ''));
   if (m) out.kcal = m[1];
-  var b = /Б\s*[:--]?\s*(\d{1,3})/i.exec(String(text || ''));
+  var b = /Б\s*[:-]?\s*(\d{1,3})/i.exec(String(text || ''));
   if (b) out.prot = b[1];
   return out;
 }
