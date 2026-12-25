@@ -1,5 +1,5 @@
 {
-  "box_version": "3.18",
+  "box_version": "3.19",
   "date": "2026-12-26",
   "check_url": "https://raw.githubusercontent.com/ASDemin/maxfit/main/maxfit-box/version.json",
   "note": "Сверяй box_version с check_url при запуске цикла; новая версия - прочитай releases_url (RELEASES.md), перескажи пользователю на его языке (русский → блок RU, любой не русский → блок EN в RELEASES.md) (флаг «⚠ Ручные операции» обязателен к упоминанию), обновляй только по команде «обновить»",

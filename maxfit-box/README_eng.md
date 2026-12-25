@@ -9,8 +9,10 @@ goals. On Saturdays the trend analyst reviews fresh methods (supersets,
 drop sets, circuits, rest-pause) and trendy healthy recipes (quesadillas,
 bowls, avocado toasts - "Instagram food" adapted to your goal); the
 planner brings the best of it into your plan marked "New from the
-analyst" and inserts at least 2 trendy dishes per week - breakfasts
-first, then dinners: you try what has been vetted, not random picks.
+analyst" and inserts at least one trendy dish EVERY day (breakfast
+one day yes, one day no at the least, up to 2 dishes a day) -
+breakfasts first, then dinners: you try what has been vetted, not
+random picks.
 Your data stays with you: the sheet is in your account, the bot runs on
 your token, and the kit holds no secrets.
 
@@ -97,7 +99,8 @@ every day") and default appliances (microwave + oven + stove/frying
 pan; if a dish needs a multi-cooker or air fryer - a variant for regular
 appliances sits right next to it). Every dish carries a
 step-by-step recipe in the Mini App: ingredients, then "How to cook"
-with numbered steps, temperatures and timings.
+with numbered steps, temperatures and timings - shown after the
+shopping list, so you tick off purchases and cook.
 
 ### Store
 
@@ -119,9 +122,9 @@ not the chat:
   weight, meal photos with VLM calorie estimates), sets the day status,
   rebuilds the rest of the week toward the goal, writes tomorrow's
   workout into outbox (delivered 09:00) and the day-after-tomorrow menu
-  into meal_plan (shopping checklist next to it); at least 2 dishes a
-  week come from the recipe_ideas pool, used ones are marked in
-  used_dates.
+  into meal_plan (shopping checklist next to it); at least one dish a
+  day comes from the recipe_ideas pool (breakfast at least every other
+  day, up to 2 a day), used ones are marked in used_dates.
 - **Weekly (Sun 19:00)**: results (adherence, weight, nutrition),
   re-prescribe recalculation and a new program; verified analyst methods
   are rolled in marked "New from the analyst".

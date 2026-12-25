@@ -14,6 +14,82 @@
 > старше 3.16 - только RU). Язык пересказа = язык пользователя:
 > русский → блок «RU.», любой другой → блок «EN.».
 
+## [3.19] - 2026-12-26 (вечер)
+
+**RU.**
+
+**Кратко:** две правки по просьбе владельца. Первая: блок «Как
+готовить» в развороте блюда переехал после списка покупок - порядок
+теперь «Состав → 🛒 Что купить → 👩‍🍳 Как готовить»: сначала видишь
+продукты и отмечаешь покупки, потом готовишь по шагам. Вторая: модные
+инстаграм-рецепты - каждый день. Раньше правило было «минимум 2 в
+неделю»; теперь минимум ОДНО модное блюдо КАЖДЫЙ день, завтрак из
+пула - минимум через день (3-4 раза в неделю), максимум 2 модных
+блюда в день. Пул recipe_ideas аналитик трендов теперь пополняет не
+«1-2 рецепта за цикл», а до запаса на неделю (7+ дней, половина -
+завтраки); если пул иссяк - вечерний цикл ставит обычное
+разнообразное блюдо и пишет об этом в дневном отчёте.
+
+**Что нового:**
+- Фронт (maxfit-miniapp.html v3.25): порядок блоков в развороте блюда.
+- Протокол (SKILL.md 4a): ежедневное правило модных рецептов.
+- Аналитик трендов (references/trends-analyst.md): квота пополнения
+  пула «на неделю вперёд»; STRUCTURE.md, README рус/eng синхронизированы.
+- Живой пул владельца пополнен до 12 рецептов (5 завтраков, 3 обеда,
+  3 ужина + использованная кесадилья).
+
+**⚠ Ручные операции:** одна, и только если фронт не на GitHub Pages -
+замените index.html файлом appsscript/maxfit-miniapp.html (кэш Pages
+до 10 минут). Сервер менять НЕ нужно (v3.24 из коробки 3.18 подходит);
+кнопка «Обновить» в Telegram или повторное открытие подтянут новый
+фронт.
+
+**Служебная информация (агенту):** изменены maxfit-box/SKILL.md (4a),
+maxfit-box/references/trends-analyst.md,
+maxfit-box/sheet-templates/STRUCTURE.md, maxfit-box/README.md,
+maxfit-box/README_eng.md, maxfit-box/appsscript/maxfit-miniapp.html
+(v3.25), maxfit-box/CHANGELOG.md, maxfit-box/version.json (3.19),
+maxfit-box/maxfit-box.zip. Данные не менялись, миграция не нужна.
+Вечернему циклу: при сборке меню D+2 сверяться с used_dates пула;
+модное блюдо помечать в тексте «⭐ новое от аналитика» необязательно -
+пользователь и так видит название.
+
+**EN.**
+
+**In short:** two owner-requested changes. First: the "How to cook"
+block in the dish card moved after the shopping list - the order is
+now "Ingredients → 🛒 What to buy → 👩‍🍳 How to cook": you see the
+food, tick off purchases, then cook by steps. Second: trendy Instagram
+recipes - every day. The rule used to be "at least 2 a week"; now at
+least ONE trendy dish EVERY day, a pool breakfast at least every other
+day (3-4 times a week), up to 2 trendy dishes a day. The trends
+analyst now refills the recipe_ideas pool to a week's stock (7+ days,
+half breakfasts) instead of "1-2 recipes per cycle"; if the pool runs
+dry, the evening cycle uses a regular varied dish and mentions it in
+the daily report.
+
+**What's new:**
+- Front (maxfit-miniapp.html v3.25): block order in the dish card.
+- Protocol (SKILL.md 4a): the daily trendy-recipe rule.
+- Trends analyst (references/trends-analyst.md): refill quota "a week
+  ahead"; STRUCTURE.md, README ru/en synced.
+- The owner's live pool refilled to 12 recipes (5 breakfasts, 3
+  lunches, 3 dinners + the used quesadilla).
+
+**Manual operations:** one, and only if your front end is NOT on
+GitHub Pages - replace index.html with appsscript/maxfit-miniapp.html
+(Pages cache up to 10 minutes). The server does NOT need changing
+(v3.24 from box 3.18 is fine); the "Refresh" button in Telegram or
+reopening the app pulls the new front end.
+
+**Service info:** changed maxfit-box/SKILL.md (4a),
+maxfit-box/references/trends-analyst.md,
+maxfit-box/sheet-templates/STRUCTURE.md, maxfit-box/README.md,
+maxfit-box/README_eng.md, maxfit-box/appsscript/maxfit-miniapp.html
+(v3.25), maxfit-box/CHANGELOG.md, maxfit-box/version.json (3.19),
+maxfit-box/maxfit-box.zip. No data changes, no migration. Evening
+cycle: check used_dates when building the D+2 menu.
+
 ## [3.18] - 2026-12-26
 
 **RU.**

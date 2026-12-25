@@ -370,6 +370,8 @@
  * TelegramUI 2.1.13: тема читается из Telegram themeParams (не хардкод),
  * 8-сетка, тач ≥44px, табы внизу, Peak-End («Тренировка закрыта»),
  * empty-стейты с CTA, крупные числа - tabular-nums.
+ * v3.25 (26.12, владелец): «Как готовить» перенесён ПОСЛЕ списка покупок
+ * (порядок: состав → что купить → рецепт); модные рецепты - каждый день.
  * v3.24 (26.12, владелец): «Как готовить» - пошаговый рецепт в развороте
  * блюда (после состава, перед покупками): нумерованные шаги из новой
  * колонки H meal_plan; старый .gs (7 колонок) - блока нет, без ошибок.
@@ -1481,20 +1483,20 @@ function mealCardHtml(d, iso, mealKey, r, mealName, singleList) {
         return '<div class="meal-row"><span class="mn">' + esc(it.name) + '</span>' +
           (it.g ? '<span class="mv">' + esc(it.g) + '</span>' : '') + '</div>';
       }).join('') : '') +
-    // v3.24: «Как готовить» - после состава (что за продукты), перед
-    // покупками (что взять в магазине): прочитал состав → как сделать
-    (rsteps.length ?
-      '<div class="cap" style="margin:8px 0 6px">👩‍🍳 Как готовить:</div>' +
-      rsteps.map(function (st, i) {
-        return '<div class="r-step"><span class="r-n">' + (i + 1) + '</span>' +
-          '<span class="r-t">' + esc(st) + '</span></div>';
-      }).join('') : '') +
     (plist.length ?
       '<div class="cap" style="margin:8px 0 6px">🛒 Что купить' + (singleList ? ' на день:' : ' для этого блюда:') + '</div>' +
       plist.map(function (it, i) {
         // v3.21: .buy-row - чекбокс 20px + переносящийся текст (мобильная вёрстка)
         return '<label class="buy-row"><input type="checkbox" onchange="mealCheck(\'' + iso + '\',' + i + ',this.checked)">' +
           '<span>' + esc(it) + '</span></label>';
+      }).join('') : '') +
+    // v3.25 (владелец): «Как готовить» - ПОСЛЕ списка покупок: сначала
+    // состав и что купить, потом рецепт - чекнул покупки и готовишь
+    (rsteps.length ?
+      '<div class="cap" style="margin:8px 0 6px">👩‍🍳 Как готовить:</div>' +
+      rsteps.map(function (st, i) {
+        return '<div class="r-step"><span class="r-n">' + (i + 1) + '</span>' +
+          '<span class="r-t">' + esc(st) + '</span></div>';
       }).join('') : '') +
     (fb ? '<div class="cap" style="margin:8px 0 0">💬 ' + esc(fb) + '</div>' : '') +
     '<div class="btnrow" style="margin-top:10px">' +
